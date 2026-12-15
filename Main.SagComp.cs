@@ -79,7 +79,7 @@ namespace MakeUrdf
                         case "baud": nBaud = int.Parse(v, ci); break;
                         case "func": cfg.FuncNumber = int.Parse(v, ci); break;
                         case "posids": cfg.PosIDs = Array.ConvertAll(v.Split(','), s => int.Parse(s.Trim(), ci)); break;
-                        case "wrist": cfg.WristID = int.Parse(v, ci); break;
+                        case "wrist": cfg.WristID = Ojw.C3d.CSagArmSetup.IsWristNone(v) ? Ojw.C3d.CSagArmCfg.WRIST_NONE : int.Parse(v, ci); break;   // none = 꺾는 손목 없음 (⑨ 는 거절)
                         case "pitch": cfg.RyDeg = float.Parse(v, ci); break;
                         case "yaw": cfg.YawDegs = Array.ConvertAll(v.Split(','), s => float.Parse(s.Trim(), ci)); break;
                         case "r":
@@ -165,6 +165,22 @@ namespace MakeUrdf
             if (k >= 1 && m_C3d.SagTwin_GetModel() == null)
                 Ojw.printf(txtLogHistory, "[처짐 쌍둥이] 처짐 모델이 없습니다 — {0} 이 있어야 그릴 수 있습니다\r\n", SAGCOMP_MODEL);
             ArmSetup_TwinUiSync();   // 로봇팔 세팅 탭 ⑦ 표시와 맞춤
+        }
+        // ⑦ 쌍둥이 공구 읽기 (10-16) — 표시 타이머(tmrDisp 33ms)에서 열 번에 한 번(약 0.3초): 쌍둥이를 공구 끝까지 FK 한 공구 각·끝 오차 한 줄
+        //   (계산은 DLL C3d.SagTwin_ToolText — 관절값 사본 FK 라 3D 관절값을 바꾸지 않는다). 쌍둥이 표시가 꺼져 있거나 쌍둥이가 없으면 비운다
+        private int m_nSagTwinToolTick = 0;
+        private string m_strSagTwinTool = null;
+        private void SagTwin_ToolUi()
+        {
+            if (lblArmTwinTool == null || m_C3d == null) return;
+            if (++m_nSagTwinToolTick < 10) return;
+            m_nSagTwinToolTick = 0;
+            string s = "";
+            try { if (cmbSagTwin != null && cmbSagTwin.SelectedIndex >= 1) s = m_C3d.SagTwin_ToolText(); }
+            catch { s = ""; }
+            if (s == m_strSagTwinTool) return;
+            m_strSagTwinTool = s;
+            lblArmTwinTool.Text = s;
         }
         // 시뮬 전송 방식: −1 쌍둥이 없음, 0 겹쳐 보기, 1 실물 자세
         private int SagTwin_SimMode()
@@ -260,6 +276,7 @@ namespace MakeUrdf
             bool bIdsInFile;
             var cfg = SagComp_LoadCfg(strDir, out nPort, out nBaud, out bIdsInFile);
             string strDefLine = SagComp_DefFill(cfg, bIdsInFile, strDir);   // 관절 줄이 없으면 로봇 정의의 관절로, 정의와 같으면 수직 관절 합도 — 확인창 한 줄 (정보)
+            if (cfg.WristID < 0) { SagComp_DefGate(cfg, bIdsInFile); return; }   // 꺾는 손목 없음 — ⑨ 는 손목이 있는 팔만 (DLL 확인의 까닭을 알리고 멈춤 — 확인창 전에)
             string strModel = Path.Combine(strDir, SAGCOMP_MODEL);
             bool bDyn = cfg.PathMs != null && cfg.PathMs.Length > 0;
             Ojw.CArmConn_t conn = ArmMotor_IsConnected() ? m_ArmConn : null;   // 로봇팔 세팅 탭의 연결 (없으면 null — 예전 경로)

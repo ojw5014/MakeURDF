@@ -1,7 +1,8 @@
 ﻿// ================================================================
 // 로봇팔 세팅 탭 — 고급 페이지 (측정·학습·시험, 2026-10-03)
 //   측정 계획 → 바닥 측정 → 학습(결과 파일) → 결과 파일 닿기 시험(보정 끔↔켬) → 적용 을 한 페이지에서.
-//   학생용 네 단계(오차 재기 → 보정 데이터 → 효과 보기 → 적용)는 같은 탭의 '처짐 보정 실습' 페이지 (Main.ArmPractice.cs) — 같은 잠금·작업 띄우기를 쓴다.
+//   학생용 실습([1. 학습] — 끝에 적용을 묻는다, 선택: [적용 예제 (파이썬)])은 같은 탭의 '처짐 보정 실습' 페이지 (Main.ArmPractice.cs·Main.ArmRunner.cs) — 같은 잠금·작업 띄우기를 쓴다.
+//   적용 예제 실행기가 열려 있는 동안은 포트를 그 창이 쓰므로 실물 작업은 시작하지 않는다 (ArmSetup_StartBlock — 실행기가 닫히면 다시 연결).
 //   로봇 정의(공구 끝·꺾는 손목·바닥으로 수직 — sagarm.txt 맨 앞 7키)는 같은 탭의 '로봇 정의' 페이지 (Main.ArmDef.cs) — 확인은 DLL SagDef_Check.
 //   자로 재는 틈 재기(SagRun_GapJob)와 질문 줄은 화면에서 뺐다 (바닥 첫닿음으로 재므로 손 입력이 없다 — DLL 함수는 그대로).
 //   절차·계산·판정·파일은 전부 DLL (Ojw.C3d.SagRun_* / SagArm_*, 설정 = Ojw.C3d.CSagArmSetup — <urdf>\sagarm.txt).
@@ -200,12 +201,15 @@ namespace MakeUrdf
             bool bFc = fi != null && fi.NFc > 0;                                                    // 첫닿음 모델이 있는 결과 파일 (닿기 시험)
             btnArmPlanMake.Enabled = btnArmPlanLoad.Enabled = bIdle && m_bArmPrepared;
             btnArmPlanDry.Enabled = bIdle && bKin && bPlan;
-            chkArmHold.Enabled = bIdle;
+            bool bNoWrist = m_ArmCfg != null && m_ArmCfg.Arm.NoWrist;          // 꺾는 손목 없음 — 손목 수직 유지 해당 없음 (DLL 도 끈다)
+            chkArmHold.Enabled = bIdle && !bNoWrist;
             btnArmMeasure.Enabled = bIdle && bKin && bPlan && bReal;
             chkArmUseHold.Enabled = txtArmRef.Enabled = bIdle;
             btnArmLearn.Enabled = bIdle && m_bArmPrepared && m_nArmDataRows > 0;
             cmbArmResult.Enabled = btnArmResultBrowse.Enabled = bIdle;
-            txtArmTestR.Enabled = txtArmTestYaw.Enabled = txtArmTestPitch.Enabled = txtArmTestRep.Enabled = chkArmTestHold.Enabled = bIdle;
+            txtArmTestR.Enabled = txtArmTestYaw.Enabled = txtArmTestPitch.Enabled = txtArmTestRep.Enabled = bIdle;
+            chkArmTestHold.Enabled = bIdle && !bNoWrist;
+            ArmSetup_HoldTips(bNoWrist);
             btnArmTestDry.Enabled = bIdle && bKin && bFc;
             btnArmTest.Enabled = bIdle && bKin && bFc && bReal;
             btnArmApply.Enabled = bIdle && fi != null && !fi.IsActive && !fi.SameAsActive;
@@ -845,11 +849,25 @@ namespace MakeUrdf
             ArmSetup_SetLabel(lblArmTest, s, c);
         }
 
+        private string m_strArmHoldTip = null, m_strArmTestHoldTip = null;   // 손목 유지 체크의 본래 툴팁 (꺾는 손목 없음이면 까닭으로 바꾼다)
+        /// <summary>손목 유지 체크(③·⑤) 툴팁 — 꺾는 손목 없음이면 꺼진 까닭</summary>
+        private void ArmSetup_HoldTips(bool bNoWrist)
+        {
+            if (m_strArmHoldTip == null) m_strArmHoldTip = tipArmExp.GetToolTip(chkArmHold);
+            if (m_strArmTestHoldTip == null) m_strArmTestHoldTip = tipArmExp.GetToolTip(chkArmTestHold);
+            const string NA = "꺾는 손목이 없는 팔 — 손목 수직 유지 해당 없음 (켜 두어도 DLL 이 끈다)";
+            string a = bNoWrist ? NA : m_strArmHoldTip, b = bNoWrist ? NA : m_strArmTestHoldTip;
+            if (tipArmExp.GetToolTip(chkArmHold) != a) tipArmExp.SetToolTip(chkArmHold, a);
+            if (tipArmExp.GetToolTip(chkArmTestHold) != b) tipArmExp.SetToolTip(chkArmTestHold, b);
+        }
+
         /// <summary>③ 라벨 — 데이터가 쌓일 곳 (손목 유지 켬/끔 → hold 칸) + 마지막 측정 결과 줄</summary>
         private void ArmSetup_MeasureLabel()
         {
             string strDs = Ojw.C3d.SagRun_Resolve(m_strArmCfgDir, (m_ArmCfg != null) ? m_ArmCfg.Measure.DatasetPath : null, Ojw.C3d.SAGRUN_FC_DATASET);
-            string s = "손목 유지 " + (chkArmHold.Checked ? "켬" : "끔") + " → " + Path.GetFileName(strDs) + " 에 덧붙임 (hold=" + (chkArmHold.Checked ? "1" : "0") + ")";
+            bool bHold = chkArmHold.Checked && !(m_ArmCfg != null && m_ArmCfg.Arm.NoWrist);
+            string s = ((m_ArmCfg != null && m_ArmCfg.Arm.NoWrist) ? "손목 유지 해당 없음 (꺾는 손목 없음)" : "손목 유지 " + (bHold ? "켬" : "끔")) +
+                       " → " + Path.GetFileName(strDs) + " 에 덧붙임 (hold=" + (bHold ? "1" : "0") + ")";
             Color c = SystemColors.ControlText;
             if (m_strArmMeasureLine != null)
             {
@@ -1030,22 +1048,35 @@ namespace MakeUrdf
             return true;
         }
 
-        /// <summary>실물 작업 시작 전 확인 (U4) — 연결이 없거나 구성이 바뀌었으면 거부, 작업이 쓰는 축 가운데 방향 확인 안 된 축(DLL SagArm_UncheckedAxes)·
-        /// 저장 안 된 모터 세팅이 있으면 경고만(계속/취소). 확인창(실물이 움직입니다) 앞에서 부른다</summary>
+        /// <summary>실물 작업 시작 전 확인 (U4) — 연결이 없거나 구성이 바뀌었으면·적용 예제 실행기가 포트를 쓰고 있으면 거부 (ArmSetup_StartBlock),
+        /// 작업이 쓰는 축 가운데 방향 확인 안 된 축(DLL SagArm_UncheckedAxes)·저장 안 된 모터 세팅이 있으면 경고만(계속/취소). 확인창(실물이 움직입니다) 앞에서 부른다.
+        /// 실습 [1. 학습] 은 경고를 따로 묻지 않고 확인창 하나에 넣는다 (Prac_ConfirmReal — ArmSetup_StartWarnText)</summary>
         private bool ArmSetup_CheckStart(string strTitle, Ojw.C3d.CSagArmCfg arm)
         {
+            if (!ArmSetup_StartBlock(strTitle)) return false;
+            string w = ArmSetup_StartWarnText(arm);
+            if (w.Length == 0) return true;
+            return ArmMotor_Confirm(strTitle + " — 시작 전에 확인하십시오\r\n\r\n" + w.Replace("· ★", "· ") + "\r\n그래도 시작할까요?", "로봇팔 세팅");
+        }
+        /// <summary>실물 작업을 시작할 수 없는 까닭이 있으면 알리고 false — 적용 예제 실행기가 포트를 쓰는 중 (Runner_IsOpen), 연결 없음, 연결 뒤 모터 구성이 바뀜</summary>
+        private bool ArmSetup_StartBlock(string strTitle)
+        {
+            if (Runner_IsOpen())
+            { ArmMotor_MsgBox(strTitle + " — " + Runner_OpenText(), MessageBoxIcon.Information); return false; }
             if (m_ArmConn == null || !m_ArmConn.IsConnected)
             { ArmMotor_MsgBox(strTitle + " — 로봇팔 세팅 탭에서 먼저 연결하십시오.", MessageBoxIcon.Information); return false; }
             if (m_ArmConn.ConfigMismatch)
             { ArmMotor_MsgBox(strTitle + " — 모터 구성이 연결 뒤 바뀌었습니다. 다시 연결하십시오.", MessageBoxIcon.Information); return false; }
+            return true;
+        }
+        /// <summary>시작 전 경고 줄 ("· ★방향 확인 안 된 축 …\r\n", "· ★저장 안 된 모터 세팅 …\r\n") — 없으면 "". 연결이 있어야 한다 (ArmSetup_StartBlock 뒤)</summary>
+        private string ArmSetup_StartWarnText(Ojw.C3d.CSagArmCfg arm)
+        {
             int[] anUnchecked = Ojw.C3d.SagArm_UncheckedAxes(m_ArmConn, arm);
-            bool bDirty = ArmMotor_ComputeDirty();
-            if (anUnchecked.Length == 0 && !bDirty) return true;
-            string s = strTitle + " — 시작 전에 확인하십시오\r\n\r\n";
-            if (anUnchecked.Length > 0) s += "· 방향 확인 안 된 축: ID " + Ojw.CArmMotorSet_t.RangeText(anUnchecked) + " ('모터 세팅' 표의 '확인' — 조그로 방향을 본 뒤)\r\n";
-            if (bDirty) s += "· 저장 안 된 모터 세팅이 있습니다 ('모터 세팅' 탭의 '저장')\r\n";
-            s += "\r\n그래도 시작할까요?";
-            return ArmMotor_Confirm(s, "로봇팔 세팅");
+            string s = "";
+            if (anUnchecked.Length > 0) s += "· ★방향 확인 안 된 축: ID " + Ojw.CArmMotorSet_t.RangeText(anUnchecked) + " ('모터 세팅' 표의 '확인' — 조그로 방향을 본 뒤)\r\n";
+            if (ArmMotor_ComputeDirty()) s += "· ★저장 안 된 모터 세팅이 있습니다 ('모터 세팅' 탭의 '저장')\r\n";
+            return s;
         }
 
         /// <summary>⑥ 적용·되돌리기 시작 전 — 지금 무언가 실물·3D 로 보내는 중이면(작업·조그·⑨·3D 모션 — ArmSetup_AnyBusy) 거부한다: 적용은 적용 중 처짐
@@ -1286,8 +1317,7 @@ namespace MakeUrdf
             if (!ArmSetup_PlanCheck(T)) return;                 // 계획 파일이 바뀌었으면 다시 읽고 멈춤
             if (ArmSetup_PlanRows() == 0) { ArmMotor_MsgBox(T + " — 측정할 행이 없습니다. 계획 파일을 고친 뒤 다시 누르거나 ② [계획 만들기].", MessageBoxIcon.Information); return; }
             Ojw.C3d.CSagArmSetup cfg = m_ArmCfg;
-            if (!ArmDef_EyeGate(T, cfg.Arm)) return;            // 수직 눈 확인 전이면 하는 곳을 알리고 시작하지 않는다 (DLL 작업 입구도 거절)
-            if (!ArmSetup_CheckStart(T, cfg.Arm)) return;
+            if (!ArmSetup_CheckStart(T, cfg.Arm)) return;       // 수직 눈 확인은 선택 사항 (10-15 — 묻지 않는다, DLL 이 로그 한 줄)
             if (!ArmSetup_PlanCheck(T)) return;                 // 확인창 바로 앞에 한 번 더 (위 확인이 떠 있던 사이 고쳤을 수도) — 확인창은 지금 파일의 행으로
             string strDir = m_strArmCfgDir;
             List<Ojw.C3d.CFloorPlanRow> plan = m_lstArmPlan;    // 확인창에 보인 그 행으로 작업한다
@@ -1335,7 +1365,7 @@ namespace MakeUrdf
                                  a.UnfoldVia[0], a.UnfoldVia[1], a.UnfoldVia[2], a.UnfoldViaMs / 1000.0, a.SafeZ, cfg.Measure.Probe.PressDescentMmPerSec,
                                  a.RestoreVia[0], a.RestoreVia[1], a.RestoreVia[2], a.RestoreJointMs / 1000.0, bTq ? "ON 그대로" : "끔") +
                    string.Format(ci, "· {0}점 ({1}줄), 약 {2:0}분, 손목 수직 유지 {3} → 데이터: {4} 에 덧붙임\r\n",
-                                 nRows, lines.Count, sec / 60.0, cfg.Measure.WristHold ? "켬" : "끔", strDs) +
+                                 nRows, lines.Count, sec / 60.0, a.NoWrist ? "해당 없음 (꺾는 손목 없음)" : (cfg.Measure.WristHold ? "켬" : "끔"), strDs) +
                    "· 계획: " + Path.GetFileName(m_strArmPlanPath) + " (첫닿음 모델 예측 창 — 시작 = 예측 + 위, 한도 = 예측 − 아래)" +
                    ((m_strArmPlanWhy.Length > 0) ? " ★" + m_strArmPlanWhy : "") + "\r\n" +
                    ((strMap.Length > 0) ? "· " + strMap + "\r\n" : "") +
@@ -1364,7 +1394,7 @@ namespace MakeUrdf
         /// <summary>확인창이 떠 있는 사이 연결이 끊기거나 다른 동작이 시작됐으면 시작하지 않는다</summary>
         private bool ArmSetup_CheckConn(string strTitle)
         {
-            if (m_ArmConn != null && m_ArmConn.IsConnected && !m_ArmConn.ConfigMismatch && !ArmSetup_AnyBusy()) return true;
+            if (m_ArmConn != null && m_ArmConn.IsConnected && !m_ArmConn.ConfigMismatch && !ArmSetup_AnyBusy() && !Runner_IsOpen()) return true;
             ArmMotor_MsgBox(strTitle + " — 확인하는 사이 로봇팔 연결 상태가 바뀌었거나 다른 동작이 시작됐습니다. 다시 누르십시오.", MessageBoxIcon.Information);
             return false;
         }
@@ -1494,8 +1524,7 @@ namespace MakeUrdf
             { ArmMotor_MsgBox(T + " — 시험할 점이 없습니다:\r\n\r\n" + rep, MessageBoxIcon.Warning); return; }
             if (bReal)
             {
-                if (!ArmDef_EyeGate(T, cfg.Arm)) return;        // 수직 눈 확인 전이면 하는 곳을 알리고 시작하지 않는다 (DLL 작업 입구도 거절)
-                if (!ArmSetup_CheckStart(T, cfg.Arm)) return;
+                if (!ArmSetup_CheckStart(T, cfg.Arm)) return;   // 수직 눈 확인은 선택 사항 (10-15 — 묻지 않는다, DLL 이 로그 한 줄)
                 CultureInfo ci = CultureInfo.InvariantCulture;
                 Ojw.C3d.CSagTestCfg tc = cfg.Test;
                 string strMap = Ojw.C3d.SagArm_MotorMapWarn(m_ArmConn, mOn);
@@ -1507,7 +1536,7 @@ namespace MakeUrdf
                                          float.IsNaN(fSum) ? "" : string.Format(ci, " (관절 합 {0:0})", fSum), nUse,
                                          (skip.Count > 0) ? " (제외 " + (pts.Count - nUse) + ": " + string.Join("; ", skip.ToArray()) + ")" : "") +
                            string.Format(ci, "· 점마다 보정 끔 → 켬 × 반복 {0} (누름 {1}번), 손목 유지 {2}\r\n",
-                                         tc.Repeats, nUse * tc.Repeats * 2, tc.WristHold ? "켬" : "끔 (실사용 조건)") +
+                                         tc.Repeats, nUse * tc.Repeats * 2, cfg.Arm.NoWrist ? "해당 없음 (꺾는 손목 없음)" : (tc.WristHold ? "켬" : "끔 (실사용 조건)")) +
                            string.Format(ci, "· 창: 예상 닿는 높이(끔·켬 중 높은 쪽) 위 {0:0.#}mm 에서, 그 모드의 예상 닿는 높이 아래 {1:0.#}mm 까지\r\n", tc.AboveMm, tc.BelowMm) +
                            ArmSetup_PortLine(cfg.Arm) +
                            ArmSetup_PathLine(cfg.Arm) +

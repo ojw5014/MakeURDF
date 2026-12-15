@@ -29,7 +29,7 @@ namespace MakeUrdf
         /// <summary>칸을 코드로 채우는 중 — Leave/CheckedChanged 가 되받아 다시 쓰는 것을 막는다.</summary>
         private bool m_bSyncingState = false;
 
-        /// <summary>Dir 콤보 항목 (CLAUDE.md 의 Dir 규약 그대로).</summary>
+        /// <summary>Dir 콤보 항목 (DH 의 Dir 규약 그대로).</summary>
         private static readonly string[] DIR_ITEMS = {
             "0 정방향 Z회전", "1 역방향 Z회전",
             "2 정방향 Z이동", "3 역방향 Z이동",

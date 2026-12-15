@@ -544,6 +544,840 @@ namespace MakeUrdf
                                         "[0,0,0,0],[6,0,0],[0,0],=;getdelta;2;1;t4;t5;t6;-;t6\r\n" +
                                         "[215,0,0,0],[-1,0,0]\r\n";
 
+        // Humanoid (sap_mini) — 16축 소형 휴머노이드 (다리 5x2 + 팔 3x2, 키 약 340 mm, 서보 XC330-M288 x16).
+        //   sap_mini 프로젝트(hum_s_mini_radxa v10)가 실제로 넣어 쓰는 EDH. $servo/$jointrange 로 서보 기종·가동범위를,
+        //   $extramass 로 실측 질량(저울 950 g)을 맞춘 예. 메시 = stl\s1v10_*.stl 84개 (조립 좌표 그대로).
+        //   좌우 관절에 같은 각도 = 좌우 대칭 동작이 되게 오른쪽 고관절 yaw·roll(T7·T9)만 Dir=1(역방향)로 두었다.
+        //   내보내기 전 View = STL 로 두면 메시 링크 합이 0.950 kg (스켈레톤까지 내보내면 약 2.34 kg).
+        private string m_strExample17 = "// === 17: Humanoid (sap_mini) - 16축 소형 휴머노이드 (다리 5x2 + 팔 3x2, 키 약 340 mm, 저울 950 g, 서보 XC330-M288 x16) ===\r\n" +
+                                        "// 출처: sap_mini 프로젝트(hum_s_mini_radxa v10)가 MakeUrdf 에 실제로 넣어 쓰는 EDH (robots\\sap_mini\\makeurdf_7v4\\edh_used.txt, 2026-12-07).\r\n" +
+                                        "//   받은 설계 EDH 에서 바꾼 줄 = 서보 기종 16줄(XC330-T181/T288 -> XC330-M288) + 질량 보정 29줄(PLA 출력물만 0.66148 배, 줄 끝 '| fit').\r\n" +
+                                        "//   이 예제에서만 더 바꾼 줄 = 오른쪽 고관절 yaw·roll(T7·T9)의 Dir 0 -> 1 과 그 $jointrange 2줄: 좌우 관절에 같은 각도 = 좌우 대칭 동작\r\n" +
+                                        "//   (+ = 바깥으로 돌림·벌림. 어깨 roll T3·T4 와 같은 규약. sap_mini 프로젝트의 모델·정책은 뒤집지 않은 원래 축을 그대로 쓴다).\r\n" +
+                                        "// 질량: extramass 줄로 저울 950 g 에 맞춘 예. 메시 링크 합 0.950 kg. 메시 없는 링크 4개는 몸통과 고정 관절로 한 몸이라\r\n" +
+                                        "//   아래 구동 물리 표 줄이 있으면 1 mg 씩만 받는다 (없으면 1 g 씩 = 0.954 kg).\r\n" +
+                                        "//   스켈레톤(구·원통)은 메시가 있는 로봇에선 보이기만 하는 표시다 - View = All 로 내보내도 질량·충돌에 넣지 않는다\r\n" +
+                                        "//   (예전 판·파이썬/웹 판 내보내기는 넣어서 약 2.34 kg 가 됐다).\r\n" +
+                                        "// 관절 이름 T1~T16 = 아래 모터 축 번호 (오른쪽 홀수, 왼쪽 짝수). 실물 DYNAMIXEL ID: 오른팔 T1,T3,T5 = 1,2,3 / 왼팔 T2,T4,T6 = 11,12,13\r\n" +
+                                        "//   오른다리 T7,T9,T11,T13,T15 = 21,22,23,24,25 / 왼다리 T8,T10,T12,T14,T16 = 31,32,33,34,35\r\n" +
+                                        "//\r\n" +
+                                        "// S1 사피엔스 미니 radxa v10 (Fusion hum_s_mini_radxa v10) - MakeUrdf EDH. make_edh.py 로 생성\r\n" +
+                                        "// 좌표: X 앞, Y 왼쪽, Z 위, mm. 원점 = 두 발 사이 바닥(Z=0). 0자세 = 선 자세, 팔꿈치는 아래로 편 상태\r\n" +
+                                        "// STL: s1v10_*.stl 84개 = examples\\shared\\ase (WinForms 판은 <exe>\\stl\\). 모든 STL 은 조립 좌표(월드) 그대로다\r\n" +
+                                        "// 각 링크의 @ 줄 x,y,z = 그 링크 관절 위치의 음수. 회전은 모두 0\r\n" +
+                                        "// 모터 축 번호 n = 관절 이름 Tn (실물 DYNAMIXEL ID 는 맨 위 표). 관절 + 방향 = S1 기구 계약(축 기준 오른손 법칙), T7·T9 만 Dir=1 로 반대\r\n" +
+                                        "// ---- 관절별 서보 기종 (+ 서보 몸체 STL 질량 23 g 고정) ----\r\n" +
+                                        "$servo, T1, XC330-M288, s1v10_r_shoulder_pitch_servo.stl   // R_shoulder_pitch\r\n" +
+                                        "$servo, T2, XC330-M288, s1v10_l_shoulder_pitch_servo.stl   // L_shoulder_pitch\r\n" +
+                                        "$servo, T3, XC330-M288, s1v10_r_shoulder_roll_servo.stl   // R_shoulder_roll\r\n" +
+                                        "$servo, T4, XC330-M288, s1v10_l_shoulder_roll_servo.stl   // L_shoulder_roll\r\n" +
+                                        "$servo, T5, XC330-M288, s1v10_r_elbow_servo.stl   // R_elbow\r\n" +
+                                        "$servo, T6, XC330-M288, s1v10_l_elbow_servo.stl   // L_elbow\r\n" +
+                                        "$servo, T7, XC330-M288, s1v10_r_hip_yaw_servo.stl   // R_hip_yaw\r\n" +
+                                        "$servo, T8, XC330-M288, s1v10_l_hip_yaw_servo.stl   // L_hip_yaw\r\n" +
+                                        "$servo, T9, XC330-M288, s1v10_r_hip_roll_servo.stl   // R_hip_roll\r\n" +
+                                        "$servo, T10, XC330-M288, s1v10_l_hip_roll_servo.stl   // L_hip_roll\r\n" +
+                                        "$servo, T11, XC330-M288, s1v10_r_hip_pitch_servo.stl   // R_hip_pitch\r\n" +
+                                        "$servo, T12, XC330-M288, s1v10_l_hip_pitch_servo.stl   // L_hip_pitch\r\n" +
+                                        "$servo, T13, XC330-M288, s1v10_r_knee_servo.stl   // R_knee\r\n" +
+                                        "$servo, T14, XC330-M288, s1v10_l_knee_servo.stl   // L_knee\r\n" +
+                                        "$servo, T15, XC330-M288, s1v10_r_ankle_servo.stl   // R_ankle_pitch\r\n" +
+                                        "$servo, T16, XC330-M288, s1v10_l_ankle_servo.stl   // L_ankle_pitch\r\n" +
+                                        "// ---- 관절 가동범위 (URDF 기준, 도) - S1 계약값. 무릎 = v5 깊은 무릎, 팔꿈치 = 아래로 편 자세가 0 ----\r\n" +
+                                        "$jointrange, T1, -180, 90   // R_shoulder_pitch\r\n" +
+                                        "$jointrange, T2, -180, 90   // L_shoulder_pitch\r\n" +
+                                        "$jointrange, T3, 0, 100   // R_shoulder_roll\r\n" +
+                                        "$jointrange, T4, 0, 100   // L_shoulder_roll\r\n" +
+                                        "$jointrange, T5, -125, 20   // R_elbow\r\n" +
+                                        "$jointrange, T6, -125, 20   // L_elbow\r\n" +
+                                        "$jointrange, T7, -20, 35   // R_hip_yaw (Dir=1 로 뒤집은 뒤의 각도. 원래 축으로는 -35~20)\r\n" +
+                                        "$jointrange, T8, -20, 35   // L_hip_yaw\r\n" +
+                                        "$jointrange, T9, -14, 25   // R_hip_roll (Dir=1 로 뒤집은 뒤의 각도. 원래 축으로는 -25~14)\r\n" +
+                                        "$jointrange, T10, -14, 25   // L_hip_roll\r\n" +
+                                        "$jointrange, T11, -100, 45   // R_hip_pitch\r\n" +
+                                        "$jointrange, T12, -100, 45   // L_hip_pitch\r\n" +
+                                        "$jointrange, T13, 0, 162   // R_knee\r\n" +
+                                        "$jointrange, T14, 0, 162   // L_knee\r\n" +
+                                        "$jointrange, T15, -45, 45   // R_ankle_pitch\r\n" +
+                                        "$jointrange, T16, -45, 45   // L_ankle_pitch\r\n" +
+                                        "// ---- 구동 물리 표 (MJCF·USD 같은 물리) - sap_mini 실측: XC330-M288, P 이득 800, 버스 7.4 V ----\r\n" +
+                                        "//   이 줄들이 있으면 MJCF 의 관절 물리·구동기와 USD 의 드라이브가 같은 값에서 나온다 (없으면 종전 출력).\r\n" +
+                                        "//   단위: kp N·m/rad, kv·damping N·m·s/rad, armature kg·m², friction(MuJoCo frictionloss) N·m.\r\n" +
+                                        "//   힘 한계(effort) = 정지토크 0.93 N·m @5 V 를 busvoltage 로 환산 = 1.3764 N·m (effort= 로 직접 적어도 된다).\r\n" +
+                                        "//   대상: all / 서보 기종 / T관절 - 우선순위 = 관절 > 기종 > all > 기본값. [물리값…] 단추의 표에서도 고칠 수 있다.\r\n" +
+                                        "$physics, selfcollide=on, friction=1.0, timestep=0.005, busvoltage=7.4\r\n" +
+                                        "$gain, XC330-M288, kp=10.3, kv=0, damping=0.42, armature=0.0055, friction=0.055\r\n" +
+                                        "// ---- 질량 보정: 부품 질량 = 1.05 g/cm3 x STL 부피 + extramass (PLA 1.24, TPU 1.21 꽉 찬 출력, 전장품 카탈로그·추정) ----\r\n" +
+                                        "$extramass, s1v10_l_foot.stl, -1.4803   // L_foot PLA 22.8 g | fit -7.0293 g\r\n" +
+                                        "$extramass, s1v10_l_sole_heel.stl, 0.561   // L_foot TPU 4.2 g\r\n" +
+                                        "$extramass, s1v10_l_sole_toe.stl, 0.856   // L_foot TPU 6.5 g\r\n" +
+                                        "$extramass, s1v10_l_forearm.stl, -1.1912   // L_forearm PLA 14.8 g | fit -4.6742 g\r\n" +
+                                        "$extramass, s1v10_l_hand.stl, -1.2976   // L_forearm PLA 7.0 g | fit -2.3716 g\r\n" +
+                                        "$extramass, s1v10_l_hip_l.stl, 2.1718   // L_hip_roll_link PLA 7.5 g | fit -1.5132 g\r\n" +
+                                        "$extramass, s1v10_l_hip_roll_bearing.stl, 3.248   // L_hip_yaw_link HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_l_hip_yaw_link.stl, 1.8670   // L_hip_yaw_link PLA 9.1 g | fit -2.0700 g\r\n" +
+                                        "$extramass, s1v10_l_shin.stl, 1.1713   // L_shin PLA 14.9 g | fit -4.0117 g\r\n" +
+                                        "$extramass, s1v10_l_shoulder_bracket.stl, 0.6677   // L_shoulder_pitch_link PLA 9.2 g | fit -2.4343 g\r\n" +
+                                        "$extramass, s1v10_l_hip_pitch_bearing.stl, 3.248   // L_thigh HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_l_thigh.stl, -1.3362   // L_thigh PLA 32.4 g | fit -9.7492 g\r\n" +
+                                        "$extramass, s1v10_l_thigh_cover.stl, -0.5977   // L_thigh PLA 3.2 g | fit -1.0917 g\r\n" +
+                                        "$extramass, s1v10_l_upper_arm.stl, 0.6164   // L_upper_arm PLA 11.4 g | fit -3.1976 g\r\n" +
+                                        "$extramass, s1v10_r_foot.stl, -1.4803   // R_foot PLA 22.8 g | fit -7.0293 g\r\n" +
+                                        "$extramass, s1v10_r_sole_heel.stl, 0.561   // R_foot TPU 4.2 g\r\n" +
+                                        "$extramass, s1v10_r_sole_toe.stl, 0.856   // R_foot TPU 6.5 g\r\n" +
+                                        "$extramass, s1v10_r_forearm.stl, -1.1912   // R_forearm PLA 14.8 g | fit -4.6742 g\r\n" +
+                                        "$extramass, s1v10_r_hand.stl, -1.2976   // R_forearm PLA 7.0 g | fit -2.3716 g\r\n" +
+                                        "$extramass, s1v10_r_hip_l.stl, 2.1718   // R_hip_roll_link PLA 7.5 g | fit -1.5132 g\r\n" +
+                                        "$extramass, s1v10_r_hip_roll_bearing.stl, 3.248   // R_hip_yaw_link HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_r_hip_yaw_link.stl, 1.8670   // R_hip_yaw_link PLA 9.1 g | fit -2.0700 g\r\n" +
+                                        "$extramass, s1v10_r_shin.stl, 1.1713   // R_shin PLA 14.9 g | fit -4.0117 g\r\n" +
+                                        "$extramass, s1v10_r_shoulder_bracket.stl, 0.6677   // R_shoulder_pitch_link PLA 9.2 g | fit -2.4343 g\r\n" +
+                                        "$extramass, s1v10_r_hip_pitch_bearing.stl, 3.248   // R_thigh HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_r_thigh.stl, -1.3362   // R_thigh PLA 32.4 g | fit -9.7492 g\r\n" +
+                                        "$extramass, s1v10_r_thigh_cover.stl, -0.5977   // R_thigh PLA 3.2 g | fit -1.0917 g\r\n" +
+                                        "$extramass, s1v10_r_upper_arm.stl, 0.6164   // R_upper_arm PLA 11.4 g | fit -3.1976 g\r\n" +
+                                        "$extramass, s1v10_battery_lb020.stl, 41.049   // base_link HW 102.0 g\r\n" +
+                                        "$extramass, s1v10_buck_display_photo.stl, -0.704   // base_link HW_est 12.0 g\r\n" +
+                                        "$extramass, s1v10_buck_terminal_photo.stl, 1.052   // base_link HW_est 4.0 g\r\n" +
+                                        "$extramass, s1v10_hub_3p_jst_a.stl, 0.574   // base_link HW_est 4.0 g\r\n" +
+                                        "$extramass, s1v10_hub_3p_jst_b.stl, 0.574   // base_link HW_est 4.0 g\r\n" +
+                                        "$extramass, s1v10_imu_photo.stl, 1.411   // base_link HW_est 2.0 g\r\n" +
+                                        "$extramass, s1v10_l_hip_yaw_bearing.stl, 3.248   // base_link HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_l_shoulder_bearing.stl, 3.248   // base_link HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_power_distribution_photo.stl, -1.84   // base_link HW_est 8.0 g\r\n" +
+                                        "$extramass, s1v10_radxa_zero_class.stl, 5.354   // base_link HW_est 12.0 g\r\n" +
+                                        "$extramass, s1v10_r_hip_yaw_bearing.stl, 3.248   // base_link HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_r_shoulder_bearing.stl, 3.248   // base_link HW 4.0 g\r\n" +
+                                        "$extramass, s1v10_u2d2.stl, -4.517   // base_link HW 9.0 g\r\n" +
+                                        "$extramass, s1v10_battery_hatch.stl, -1.4417   // base_link PLA 7.8 g | fit -2.6337 g\r\n" +
+                                        "$extramass, s1v10_head.stl, -1.6251   // base_link PLA 8.8 g | fit -2.9681 g\r\n" +
+                                        "$extramass, s1v10_head_cap.stl, -0.4232   // base_link PLA 2.3 g | fit -0.7732 g\r\n" +
+                                        "$extramass, s1v10_neck.stl, 0.237   // base_link PLA 1.5 g\r\n" +
+                                        "$extramass, s1v10_pelvis_base.stl, -4.5774   // base_link PLA 24.7 g | fit -8.3634 g\r\n" +
+                                        "$extramass, s1v10_pelvis_lid.stl, -2.8627   // base_link PLA 15.4 g | fit -5.2297 g\r\n" +
+                                        "$extramass, s1v10_rear_power_cover.stl, -6.7008   // base_link PLA 36.2 g | fit -12.2428 g\r\n" +
+                                        "$extramass, s1v10_slim_front_cover.stl, -4.6710   // base_link PLA 25.2 g | fit -8.5330 g\r\n" +
+                                        "$extramass, s1v10_torso_back.stl, -2.3260   // base_link PLA 12.6 g | fit -4.2490 g\r\n" +
+                                        "$extramass, s1v10_torso_frame_radxa.stl, 15.0516   // base_link PLA 111.1 g | fit -28.4414 g\r\n" +
+                                        "\r\n" +
+                                        "// ===== 체인 0: 오른팔 (IK 0) =====\r\n" +
+                                        "[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인\r\n" +
+                                        "// -- base_link (몸통, 골반, 머리, 전장품) --\r\n" +
+                                        "@[s1v10_battery_lb020.stl,-13935445,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_buck_display_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_buck_terminal_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_hub_3p_jst_a.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_hub_3p_jst_b.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_imu_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_l_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_l_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_l_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_l_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_power_distribution_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_radxa_zero_class.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_r_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_r_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_r_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_r_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_u2d2.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_battery_hatch.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_compact_buck_edge_clip.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_distribution_clip_left.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_distribution_clip_right.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_head.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_head_cap.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_head_visor.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_imu_slot_adapter.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_led_window.stl,-13379106,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_neck.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_pelvis_base.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_pelvis_lid.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_power_button.stl,-3663586,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_rear_power_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_slim_front_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_torso_back.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "@[s1v10_torso_frame_radxa.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]\r\n" +
+                                        "// -- R_shoulder_pitch : T1 (실물 ID 1), XC330-M288, 축 +Y, -180~90도 --\r\n" +
+                                        "[43.1,283.4,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[1,0,0]   // R_shoulder_pitch\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_r_shoulder_bracket.stl,-1644566,1.0],[1,1],[0,43.1,-283.4],[0,0,0]\r\n" +
+                                        "@[s1v10_r_shoulder_roll_servo.stl,-13947599,1.0],[1,1],[0,43.1,-283.4],[0,0,0]\r\n" +
+                                        "// -- R_shoulder_roll : T3 (실물 ID 2), XC330-M288, 축 -X, 0~100도 --\r\n" +
+                                        "[12,-12,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[3,0,0]   // R_shoulder_roll\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "@[s1v10_r_elbow_servo.stl,-13947599,1.0],[1,3],[0,55.1,-271.4],[0,0,0]\r\n" +
+                                        "@[s1v10_r_shoulder_roll_idler.stl,-6315352,1.0],[1,3],[0,55.1,-271.4],[0,0,0]\r\n" +
+                                        "@[s1v10_r_upper_arm.stl,-1644566,1.0],[1,3],[0,55.1,-271.4],[0,0,0]\r\n" +
+                                        "// -- R_elbow : T5 (실물 ID 3), XC330-M288, 축 +Y, -125~20도 --\r\n" +
+                                        "[4.3,-42.8,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[5,0,0]   // R_elbow\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_r_elbow_idler.stl,-6315352,1.0],[1,5],[0,59.4,-228.6],[0,0,0]\r\n" +
+                                        "@[s1v10_r_forearm.stl,-1644566,1.0],[1,5],[0,59.4,-228.6],[0,0,0]\r\n" +
+                                        "@[s1v10_r_hand.stl,-14276822,1.0],[1,5],[0,59.4,-228.6],[0,0,0]\r\n" +
+                                        "[2.6575,-82.5,138.8141,0],[-1,0,0]   // 끝점 (IK 0 목표)\r\n" +
+                                        "[0,0,-138.8141,0],[-1,0,0,2,0]\r\n" +
+                                        "\r\n" +
+                                        "// ===== 체인 1: 왼팔 (IK 1) =====\r\n" +
+                                        "[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인\r\n" +
+                                        "// -- L_shoulder_pitch : T2 (실물 ID 11), XC330-M288, 축 +Y, -180~90도 --\r\n" +
+                                        "[43.1,283.4,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[2,0,0]   // L_shoulder_pitch\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_l_shoulder_bracket.stl,-1644566,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]\r\n" +
+                                        "@[s1v10_l_shoulder_roll_servo.stl,-13947599,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]\r\n" +
+                                        "// -- L_shoulder_roll : T4 (실물 ID 12), XC330-M288, 축 +X, 0~100도 --\r\n" +
+                                        "[12,-12,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[4,0,0]   // L_shoulder_roll\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "@[s1v10_l_elbow_servo.stl,-13947599,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]\r\n" +
+                                        "@[s1v10_l_shoulder_roll_idler.stl,-6315352,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]\r\n" +
+                                        "@[s1v10_l_upper_arm.stl,-1644566,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]\r\n" +
+                                        "// -- L_elbow : T6 (실물 ID 13), XC330-M288, 축 +Y, -125~20도 --\r\n" +
+                                        "[4.3,-42.8,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,0,0]   // L_elbow\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_l_elbow_idler.stl,-6315352,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]\r\n" +
+                                        "@[s1v10_l_forearm.stl,-1644566,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]\r\n" +
+                                        "@[s1v10_l_hand.stl,-14276822,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]\r\n" +
+                                        "[2.6575,-82.5,-138.8141,0],[-1,0,0]   // 끝점 (IK 1 목표)\r\n" +
+                                        "[0,0,138.8141,0],[-1,0,0,2,1]\r\n" +
+                                        "\r\n" +
+                                        "// ===== 체인 2: 오른다리 (IK 2) =====\r\n" +
+                                        "[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인\r\n" +
+                                        "// -- R_hip_yaw : T7 (실물 ID 21), XC330-M288, 축 -Z (Dir=1: 왼쪽 T8 과 거울), -20~35도 --\r\n" +
+                                        "[20,153.9,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[7,1,0]   // R_hip_yaw (Dir=1)\r\n" +
+                                        "@[s1v10_r_hip_roll_bearing.stl,-6315352,1.0],[1,7],[0,20,-153.9],[0,0,0]\r\n" +
+                                        "@[s1v10_r_hip_roll_servo.stl,-13947599,1.0],[1,7],[0,20,-153.9],[0,0,0]\r\n" +
+                                        "@[s1v10_r_hip_yaw_link.stl,-1644566,1.0],[1,7],[0,20,-153.9],[0,0,0]\r\n" +
+                                        "// -- R_hip_roll : T9 (실물 ID 22), XC330-M288, 축 -X (Dir=1: 왼쪽 T10 과 거울), -14~25도 --\r\n" +
+                                        "[0,-14.4,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,1,0]   // R_hip_roll (Dir=1)\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "@[s1v10_r_hip_l.stl,-1644566,1.0],[1,9],[0,20,-139.5],[0,0,0]\r\n" +
+                                        "// -- R_hip_pitch : T11 (실물 ID 23), XC330-M288, 축 +Y, -100~45도 --\r\n" +
+                                        "[39,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]   // R_hip_pitch\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_r_hip_pitch_bearing.stl,-6315352,1.0],[1,11],[0,59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_hip_pitch_cap.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_hip_pitch_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_knee_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_thigh.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_thigh_cover.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]\r\n" +
+                                        "// -- R_knee : T13 (실물 ID 24), XC330-M288, 축 +Y, 0~162도 --\r\n" +
+                                        "[19.9249,-69,107.5256,0],[-1,0,0]\r\n" +
+                                        "[0,0,-107.5256,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[13,0,0]   // R_knee\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_r_ankle_servo.stl,-13947599,1.0],[1,13],[6,40,-70.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_knee_idler.stl,-6315352,1.0],[1,13],[6,40,-70.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_shin.stl,-1644566,1.0],[1,13],[6,40,-70.5],[0,0,0]\r\n" +
+                                        "// -- R_ankle_pitch : T15 (실물 ID 25), XC330-M288, 축 +Y, -45~45도 --\r\n" +
+                                        "[6,-48,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[15,0,0]   // R_ankle_pitch\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_r_ankle_idler.stl,-6315352,1.0],[1,15],[0,40,-22.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_foot.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_sole_heel.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]\r\n" +
+                                        "@[s1v10_r_sole_toe.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]\r\n" +
+                                        "[11,-22.5,0,0],[-1,0,0,2,2]   // 끝점 (IK 2 목표)\r\n" +
+                                        "\r\n" +
+                                        "// ===== 체인 3: 왼다리 (IK 3) =====\r\n" +
+                                        "[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인\r\n" +
+                                        "// -- L_hip_yaw : T8 (실물 ID 31), XC330-M288, 축 +Z, -20~35도 --\r\n" +
+                                        "[20,153.9,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,0,0]   // L_hip_yaw\r\n" +
+                                        "@[s1v10_l_hip_roll_bearing.stl,-6315352,1.0],[1,8],[0,-20,-153.9],[0,0,0]\r\n" +
+                                        "@[s1v10_l_hip_roll_servo.stl,-13947599,1.0],[1,8],[0,-20,-153.9],[0,0,0]\r\n" +
+                                        "@[s1v10_l_hip_yaw_link.stl,-1644566,1.0],[1,8],[0,-20,-153.9],[0,0,0]\r\n" +
+                                        "// -- L_hip_roll : T10 (실물 ID 32), XC330-M288, 축 +X, -14~25도 --\r\n" +
+                                        "[0,-14.4,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[10,0,0]   // L_hip_roll\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "@[s1v10_l_hip_l.stl,-1644566,1.0],[1,10],[0,-20,-139.5],[0,0,0]\r\n" +
+                                        "// -- L_hip_pitch : T12 (실물 ID 33), XC330-M288, 축 +Y, -100~45도 --\r\n" +
+                                        "[39,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[12,0,0]   // L_hip_pitch\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_l_hip_pitch_bearing.stl,-6315352,1.0],[1,12],[0,-59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_hip_pitch_cap.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_hip_pitch_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_knee_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_thigh.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_thigh_cover.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]\r\n" +
+                                        "// -- L_knee : T14 (실물 ID 34), XC330-M288, 축 +Y, 0~162도 --\r\n" +
+                                        "[19.9249,-69,-107.5256,0],[-1,0,0]\r\n" +
+                                        "[0,0,107.5256,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[14,0,0]   // L_knee\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_l_ankle_servo.stl,-13947599,1.0],[1,14],[6,-40,-70.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_knee_idler.stl,-6315352,1.0],[1,14],[6,-40,-70.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_shin.stl,-1644566,1.0],[1,14],[6,-40,-70.5],[0,0,0]\r\n" +
+                                        "// -- L_ankle_pitch : T16 (실물 ID 35), XC330-M288, 축 +Y, -45~45도 --\r\n" +
+                                        "[6,-48,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,-90],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[16,0,0]   // L_ankle_pitch\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "@[s1v10_l_ankle_idler.stl,-6315352,1.0],[1,16],[0,-40,-22.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_foot.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_sole_heel.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]\r\n" +
+                                        "@[s1v10_l_sole_toe.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]\r\n" +
+                                        "[11,-22.5,0,0],[-1,0,0,2,3]   // 끝점 (IK 3 목표)\r\n";
+
+        // 예제18: ROBOTIS ENGINEER Kit1 MAX-E1 (PR2_Humanoid) — 다리 평행 링크를 같은 모터 번호 재사용으로 푼다.
+        //   조립은 wizard_light designer 변환본(t3z_* 메시)을 그대로 옮겼다. 메시는 bin\Release\stl 에 둔다.
+        private string m_strExample18 = "// === 18: Humanoid (MAX-E1) - ROBOTIS ENGINEER Kit1, 12축 (팔 2x2 + 다리 4x2), 서보 2XL430-W250 x6 (듀얼 12축) ===\r\n" +
+                                        "//   출처: wizard_light designer 의 PR2_Humanoid(=MAX-E1) 조립 변환본 [2] 스켈레톤 (부품 71개).\r\n" +
+                                        "//     평행 링크 종동축은 원본에서 숨긴 구(모터 성질만)였는데 변환본엔 실제 STL 이 들어가 있어 뺐다:\r\n" +
+                                        "//       무릎·발목 Idler(+Cap) 4쌍, 서보 본체와 떨어진 Horn 8개(다리당 무릎 3 + 발목 위 1),\r\n" +
+                                        "//       발목 서보 옆에 실제 혼과 겹쳐 있던 Horn 2개(다리당 1).\r\n" +
+                                        "//       종동축의 모터 성질은 아래 메시 없는 관절 줄([0,0,0,0],[6/9/8/11,0,0])이 그대로 갖고 있다.\r\n" +
+                                        "//   ★다리 평행 링크를 DH 로 푼다 — 같은 모터 번호를 체인에서 다시 써서 회전을 상쇄한다(OMX 그리퍼와 같은 원리).\r\n" +
+                                        "//     힙피치 T6: [6,1,0] 으로 +θ 돌고 허벅지 길이만큼 간 뒤 [6,0,0] 으로 −θ → 무릎 판이 몸통과 평행 유지.\r\n" +
+                                        "//     무릎 T9 : α=180 줄로 축을 뒤집은 뒤 [9,0,0] 을 다시 써서 같은 상쇄 → 발목 판이 허벅지와 평행 유지.\r\n" +
+                                        "//     평행사변형의 반대편 막대(F11)는 베이스에서 다시 출발하는 체인으로 따로 그린다.\r\n" +
+                                        "//     ⇒ URDF/MJCF/USD 에서 구동 12축 + mimic(종동) 18축으로 나간다.\r\n" +
+                                        "//   좌표: 전방 +X, 좌 +Y, 위 +Z (예제 7 과 같다). 원점 = 몸통, 발바닥 z ≈ -212 mm.\r\n" +
+                                        "//   ※관절 가동범위·발 접촉·실측 질량은 아직 없다 (서보 기종 질량만 들어감).\r\n" +
+                                        "//   구동 물리 표: 2XL430 실측 이득이 없어 서보 사양식(e-Manual 기본 P 이득 800)으로 계산한다.\r\n" +
+                                        "//     자기충돌은 끈다 — 평행 링크의 두 막대(F11·F12)가 영점 자세에서 서로 겹쳐 있다.\r\n" +
+                                        "$physics, selfcollide=off, friction=1.0, timestep=0.002\r\n" +
+                                        "$gain, 2XL430-W250, pgain=800\r\n" +
+                                        "$servo, T1, 2XL430-W250, t3z_Dc14_A01_Dummy.stl\r\n" +
+                                        "$servo, T2, 2XL430-W250\r\n" +
+                                        "$servo, T3, 2XL430-W250\r\n" +
+                                        "$servo, T4, 2XL430-W250\r\n" +
+                                        "$servo, T5, 2XL430-W250\r\n" +
+                                        "$servo, T6, 2XL430-W250\r\n" +
+                                        "$servo, T7, 2XL430-W250\r\n" +
+                                        "$servo, T8, 2XL430-W250\r\n" +
+                                        "$servo, T9, 2XL430-W250\r\n" +
+                                        "$servo, T10, 2XL430-W250\r\n" +
+                                        "$servo, T11, 2XL430-W250\r\n" +
+                                        "$servo, T12, 2XL430-W250\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "@[t3z_Pr25_A01_C1.stl,5263440,1.0],[0,0],[-8.7010,96.5282,-2.1779],[-90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_ollo_Plate3x5.stl,5263440,1.0],[0,0],[-19.8010,131.4142,-15.6199],[0.000,90.000,0.000]\r\n" +
+                                        "@[t3z_ollo_Plate3x5.stl,5263440,1.0],[0,0],[-19.8010,131.4142,11.3801],[0.000,90.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F4.stl,5263440,1.0],[0,0],[-15.7621,46.2172,-2.1128],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F3.stl,5263440,1.0],[0,0],[-15.8621,48.7172,-2.1128],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F1.stl,5263440,1.0],[0,0],[-14.0217,144.8969,-2.1141],[-90.000,0.000,0.159]\r\n" +
+                                        "@[t3z_pr25_A01_Cm-550.stl,5263440,1.0],[0,0],[-40.8381,91.4142,-2.1699],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_Battery_Bottom_Cover.stl,5263440,1.0],[0,0],[-36.5040,24.5672,-2.2128],[-90.000,0.000,180.000]\r\n" +
+                                        "@[t3z_Pr25_A01_Battery_Top_Cover.stl,5263440,1.0],[0,0],[-37.4236,24.5672,-2.3542],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_dxl_XL320.stl,5263440,1.0],[0,0],[-16.8010,131.4142,-2.1199],[-90.000,0.000,-90.000]\r\n" +
+                                        "@[t3z_dxl_XL320Horn.stl,3355443,1.0],[0,0],[-7.8010,118.4142,-2.1199],[-90.000,0.000,-90.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Dummy.stl,5263440,1.0],[0,0],[-32.7221,1.5172,33.0472],[0.000,-90.000,-90.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Cap_Dummy.stl,5263440,1.0],[0,0],[-33.5421,1.4865,32.9523],[90.000,0.025,0.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Dummy.stl,5263440,1.0],[0,0],[-32.7221,1.5172,-37.2528],[0.000,-90.000,-90.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Cap_Dummy.stl,5263440,1.0],[0,0],[-33.5421,1.4866,-37.3477],[90.000,0.025,0.000]\r\n" +
+                                        "[-15.699,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,64.2728,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[109.2291,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-179.362,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,15.169],[-1,0,0]\r\n" +
+                                        "[0,0,-0.437,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[1,1,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F2.stl,5263440,1.0],[1,1],[-2.5981,-0.1819,-68.7819],[90.173,15.168,179.776]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,1],[0.1500,0.1000,-15.4000],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Cap_Dummy.stl,5263440,1.0],[1,1],[-17.4800,23.9700,2.5201],[90.002,0.000,0.000]\r\n" +
+                                        "@[t3z_Dc14_A01_Dummy.stl,5263440,1.0],[1,1],[18.0000,12.1000,2.6000],[90.000,0.000,0.000]\r\n" +
+                                        "[15.4,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[2,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,2],[0.0000,0.1000,2.6000],[-90.000,0.000,180.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Dummy.stl,5263440,1.0],[1,2],[-0.0654,0.0003,-32.1701],[0.000,0.000,89.608]\r\n" +
+                                        "@[t3z_Pr25_A01_F14.stl,5263440,1.0],[1,2],[0.0184,10.7800,-15.1600],[0.000,0.000,-0.392]\r\n" +
+                                        "@[t3z_Pr25_A01_F5.stl,5263440,1.0],[1,2],[-1.1297,66.3411,-25.1618],[0.142,0.000,179.608]\r\n" +
+                                        "@[t3z_Pr25_A01_F7.stl,5263440,1.0],[1,2],[0.6467,118.0713,-47.7845],[-0.056,0.133,179.823]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-15.9977,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-68.5057,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[109.1165,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-178.489,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,165.378],[-1,0,0]\r\n" +
+                                        "[0,0,-178.788,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[3,1,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F2.stl,5263440,1.0],[1,3],[-3.2620,0.3749,-68.6360],[-89.606,-14.617,0.350]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,3],[0.1500,0.1000,-15.4000],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Cap_Dummy.stl,5263440,1.0],[1,3],[-17.4800,23.9700,2.5201],[90.002,0.000,0.000]\r\n" +
+                                        "@[t3z_Dc14_A01_Dummy.stl,5263440,1.0],[1,3],[18.0000,12.1001,2.6001],[90.000,0.000,0.000]\r\n" +
+                                        "[15.4,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6001,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24.0001,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[4,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,4],[0.0001,0.1000,2.6000],[-90.000,0.000,180.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Dummy.stl,5263440,1.0],[1,4],[0.0601,0.0003,-32.1700],[0.000,0.000,-89.505]\r\n" +
+                                        "@[t3z_Pr25_A01_F14.stl,5263440,1.0],[1,4],[-0.0231,10.7799,-15.1600],[0.000,0.000,0.495]\r\n" +
+                                        "@[t3z_Pr25_A01_F6.stl,5263440,1.0],[1,4],[-0.1489,25.2694,-32.6600],[179.999,0.000,-179.505]\r\n" +
+                                        "@[t3z_Pr25_A01_F8.stl,5263440,1.0],[1,4],[-1.3646,118.0163,17.1467],[-179.415,-0.151,-178.799]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,33.1333,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[5,1,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F14.stl,5263440,1.0],[1,5],[0.1683,-10.5799,2.3600],[-180.000,0.000,-179.609]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,5],[0.1500,0.1000,-15.4000],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Cap_Dummy.stl,5263440,1.0],[1,5],[-17.4800,23.9700,2.5201],[90.002,0.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F9.stl,5263440,1.0],[1,5],[0.4328,37.9419,-30.3062],[179.995,0.007,180.000]\r\n" +
+                                        "@[t3z_Dc14_A01_Dummy.stl,5263440,1.0],[1,5],[18.0001,12.1000,2.6000],[90.000,0.000,0.000]\r\n" +
+                                        "[15.4,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,6],[0.0000,0.1000,2.6000],[-90.000,0.000,180.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Dummy.stl,5263440,1.0],[1,6],[0.1024,0.1426,-32.4503],[0.093,0.134,90.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F12.stl,5263440,1.0],[1,6],[0.1027,31.8107,-15.3893],[89.995,0.000,179.993]\r\n" +
+                                        "[-1.1365,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,7.796,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[60.1276,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-82.166,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0.005],[-1,0,0]\r\n" +
+                                        "[0,0,-7.834,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F10.stl,5263440,1.0],[1,6],[-8.1486,15.9995,-23.1358],[90.986,0.333,-88.653]\r\n" +
+                                        "[-16.8967,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-0.358,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-0.5062,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F12.stl,5263440,1.0],[1,9],[-28.2149,1.2407,-22.9907],[-90.000,0.000,90.007]\r\n" +
+                                        "[-59.9326,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-48.3363,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[10.4211,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,179.999],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0.1437,0,0,0],[-1,0,0]   // 회전 중심 = 실제 서보 축 (혼 외곽 나사점 아님)\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[9.2834,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,0,0]\r\n" +
+                                        "[-0.1437,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-9.2834,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "@[t3z_Dc14_A01_Dummy.stl,5263440,1.0],[1,9],[-11.9950,-8.7169,-25.5139],[-89.995,0.887,90.000]\r\n" +
+                                        "[0.1437,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-23.1029,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[9.2834,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-89.687,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,179.113],[-1,0,0]\r\n" +
+                                        "[0,0,0.313,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,0,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,9],[0.1500,0.1000,-15.4000],[90.000,0.000,0.000]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,33.1333,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[5,1,0]\r\n" +
+                                        "[15.4,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,1,0]\r\n" +
+                                        "[-1.1365,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,7.796,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[60.1276,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-82.166,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0.005],[-1,0,0]\r\n" +
+                                        "[0,0,-7.834,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,0,0]\r\n" +
+                                        "[-16.8967,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-0.358,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-0.5062,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,0,0]\r\n" +
+                                        "[-59.9326,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-48.3363,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[10.4211,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,179.999],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0.1437,0,0,0],[-1,0,0]   // 회전 중심 = 실제 서보 축 (혼 외곽 나사점 아님)\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[9.2834,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,0,0]\r\n" +
+                                        "[-0.1437,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-9.2834,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[-23.8936,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-25.33,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-6.1169,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,89.995],[-1,0,0]\r\n" +
+                                        "[0,0,89.113,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[10,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,10],[0.0000,0.1000,2.6000],[-90.000,0.000,180.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F14.stl,5263440,1.0],[1,10],[-0.0232,10.7799,-15.1600],[0.000,0.000,0.495]\r\n" +
+                                        "@[t3z_Pr25_A01_F15.stl,5263440,1.0],[1,10],[7.9089,24.4600,-15.1600],[0.000,0.000,-179.505]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,33.1333,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[5,1,0]\r\n" +
+                                        "[15.4,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,1,0]\r\n" +
+                                        "[-1.1365,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,7.796,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[60.1276,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-82.166,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0.005],[-1,0,0]\r\n" +
+                                        "[0,0,-7.834,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,0,0]\r\n" +
+                                        "[-21.3446,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-6.7263,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[25.4266,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-17.315,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,1.04],[-1,0,0]\r\n" +
+                                        "[0,0,17.314,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F11.stl,5263440,1.0],[1,9],[-29.9394,-1.2944,-16.7846],[89.007,-0.310,-90.024]\r\n" +
+                                        "[-60.0828,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-33.3372,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[2.2128,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-17.279,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,178.96],[-1,0,0]\r\n" +
+                                        "[0,0,-17.279,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[9,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F9.stl,5263440,1.0],[1,9],[18.2664,-5.3183,-16.5704],[-90.000,0.000,89.993]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,33.1333,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[5,1,0]\r\n" +
+                                        "[17.0035,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-24.9895,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[19.6756,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90.005],[-1,0,0]\r\n" +
+                                        "[0,0,-0,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[6,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,6],[0.0470,1.1840,-3.3610],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F11.stl,5263440,1.0],[1,6],[30.0538,3.7952,-16.6516],[-90.000,0.001,-89.979]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-37.1667,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[7,1,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F14.stl,5263440,1.0],[1,7],[0.1683,-10.5799,2.3600],[-180.000,0.000,-179.609]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,7],[0.1500,0.1000,-15.4000],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Cap_Dummy.stl,5263440,1.0],[1,7],[-17.4800,23.9700,2.5201],[90.002,0.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F9.stl,5263440,1.0],[1,7],[0.4327,37.9419,-30.3062],[179.995,0.007,180.000]\r\n" +
+                                        "@[t3z_Dc14_A01_Dummy.stl,5263440,1.0],[1,7],[18.0001,12.1000,2.6000],[90.000,0.000,0.000]\r\n" +
+                                        "[15.4001,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,8],[0.0000,0.1000,2.6000],[-90.000,0.000,180.000]\r\n" +
+                                        "@[t3z_Dc11_A01_Idler_Dummy.stl,5263440,1.0],[1,8],[0.1024,0.1426,-32.4503],[0.093,0.134,90.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F12.stl,5263440,1.0],[1,8],[0.1027,31.8107,-15.3894],[89.995,0.000,179.993]\r\n" +
+                                        "[-1.1365,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,7.7959,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[60.1276,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-82.166,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0.005],[-1,0,0]\r\n" +
+                                        "[0,0,-7.834,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F10.stl,5263440,1.0],[1,8],[-8.1487,15.9995,-23.1358],[90.986,0.333,-88.653]\r\n" +
+                                        "[-16.8968,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-0.3579,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-0.5062,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F12.stl,5263440,1.0],[1,11],[-28.2148,1.2407,-22.9908],[-90.000,0.000,90.007]\r\n" +
+                                        "[-59.9326,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-48.3363,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[10.4211,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,179.999],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0.1074,0,0,0],[-1,0,0]   // 회전 중심 = 실제 서보 축 (혼 외곽 나사점 아님)\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[9.2835,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]\r\n" +
+                                        "[-0.1074,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-9.2835,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "@[t3z_Dc14_A01_Dummy.stl,5263440,1.0],[1,11],[-11.9926,-8.7168,-25.2042],[-89.995,0.000,90.000]\r\n" +
+                                        "[0.1074,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-22.6057,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[9.2835,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,4.223,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,179.995],[-1,0,0]\r\n" +
+                                        "[0,0,94.223,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,11],[0.1500,0.1000,-15.4000],[90.000,0.000,0.000]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-37.1667,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[7,1,0]\r\n" +
+                                        "[15.4001,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,1,0]\r\n" +
+                                        "[-1.1365,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,7.7959,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[60.1276,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-82.166,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0.005],[-1,0,0]\r\n" +
+                                        "[0,0,-7.834,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,0,0]\r\n" +
+                                        "[-16.8968,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-0.3579,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-0.5062,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,78.455,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]\r\n" +
+                                        "[-59.9326,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-48.3363,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[10.4211,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,179.999],[-1,0,0]\r\n" +
+                                        "[0,0,85.487,0],[-1,0,0]\r\n" +
+                                        "[0.1074,0,0,0],[-1,0,0]   // 회전 중심 = 실제 서보 축 (혼 외곽 나사점 아님)\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[9.2835,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]\r\n" +
+                                        "[-0.1074,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-9.2835,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[-23.8926,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-25.2045,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[-6.1168,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,89.995],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[12,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,12],[0.0000,0.1000,2.6000],[-90.000,0.000,180.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F14.stl,5263440,1.0],[1,12],[0.0183,10.7800,-15.1600],[0.000,0.000,-0.392]\r\n" +
+                                        "@[t3z_Pr25_A01_F15.stl,5263440,1.0],[1,12],[-7.9384,24.4446,-15.1600],[0.000,0.000,179.608]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-37.1667,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[7,1,0]\r\n" +
+                                        "[15.4001,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,2.6,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[24,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,1,0]\r\n" +
+                                        "[-1.1365,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,7.7959,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[60.1276,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-82.166,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0.005],[-1,0,0]\r\n" +
+                                        "[0,0,-7.834,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,0,0]\r\n" +
+                                        "[-21.3447,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-6.7263,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[25.4266,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-17.314,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,1.04],[-1,0,0]\r\n" +
+                                        "[0,0,17.314,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F11.stl,5263440,1.0],[1,11],[-29.9394,-1.2944,-16.7846],[89.007,-0.310,-90.024]\r\n" +
+                                        "[-60.0827,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-33.3372,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[2.2128,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-17.279,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,178.96],[-1,0,0]\r\n" +
+                                        "[0,0,-17.28,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[11,0,0]\r\n" +
+                                        "@[t3z_Pr25_A01_F9.stl,5263440,1.0],[1,11],[18.2664,-5.3184,-16.5702],[-90.000,0.000,89.993]\r\n" +
+                                        "[0,0,0,90],[-1,0,1]\r\n" +
+                                        "[-13.352,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-37.1667,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[1.7164,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90],[-1,0,0]\r\n" +
+                                        "[0,0,-90.391,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[7,1,0]\r\n" +
+                                        "[17.0034,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,-24.9895,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[19.6756,0,0,0],[-1,0,0]\r\n" +
+                                        "[0,0,-90,0],[-1,0,0]\r\n" +
+                                        "[0,0,90,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,90.005],[-1,0,0]\r\n" +
+                                        "[0,0,-0,0],[-1,0,0]\r\n" +
+                                        "[0,0,0,0],[8,1,0]\r\n" +
+                                        "@[t3z_Dc11_A01_Horn_Dummy.stl,5263440,1.0],[1,8],[0.0470,1.1840,-3.3610],[90.000,0.000,0.000]\r\n" +
+                                        "@[t3z_Pr25_A01_F11.stl,5263440,1.0],[1,8],[30.0538,3.7952,-16.6516],[-90.000,0.001,-89.979]\r\n";
+
         private string m_strExample7 =  "// *Humanoid(Full) - 초기포지션 0으로 가는 현상 발견\r\n" +
                                         // ── 물리 자동기입: 실기(PR2 MAX-E3) 기종/실측 질량 ──
                                         // ★2026-09-03 재정정 — 버스 재스캔(모델번호 전자판독)이 정본이다.
@@ -2295,6 +3129,9 @@ namespace MakeUrdf
             m_C3d.SetCoordMode(1);
             // 초기 뷰 각도: 약간 비틀어 3D 입체감 있게
             m_C3d.SetAngle_Display(20.0f, 0.0f, 15.0f);
+            // 우클릭 드래그 회전 중심 = 우클릭한 부품의 중심 (빈 곳을 누르면 원점 0,0,0)
+            //   기존(0)은 화면 중심(-t) 또는 선택된 DH 줄 부품의 프레임 원점이 기준이라 화면을 옮긴 뒤 크게 휘돌았다
+            m_C3d.SetOrbitPivotMode(1);
 
             // 커스텀 마우스 핸들러 등록
             m_C3d.AddMouseEvent_Down(OnC3dMouseDown);
@@ -2322,6 +3159,9 @@ namespace MakeUrdf
             m_chkUrdfPhysics.Location = new Point(btnViewMjcf.Right + 8, btnViewMjcf.Top + 12);
             this.Controls.Add(m_chkUrdfPhysics);
             m_chkUrdfPhysics.BringToFront();
+
+            // === '물리값…' 표 창 (구동 물리 $gain / 로봇 전체 $physics — Main.PhysTable.cs) ===
+            PhysTable_InitButton();
         }
 
         /// <summary>URDF 물리 속성 자동 기입 토글 (Init3d 에서 동적 생성)</summary>
@@ -2743,6 +3583,7 @@ namespace MakeUrdf
         {
             if (m_C3d == null) return;
             m_C3d.OjwDraw();
+            SagTwin_ToolUi();   // ⑦ 쌍둥이 공구 읽기 — 약 0.3초마다 (Main.SagComp.cs)
 
             // 피킹 이벤트 체크: 3D 클릭 → 해당 히스토리 항목 선택 + DH 텍스트 줄 선택
             // STL 면 선택은 OnC3dMouseUp → TrySelectStlFace에서 레이캐스트로 처리
@@ -6705,6 +7546,8 @@ namespace MakeUrdf
                 case 14: return m_strExample14;
                 case 15: return m_strExample15;
                 case 16: return m_strExample16;
+                case 17: return m_strExample17;
+                case 18: return m_strExample18;
             }
             return "";
         }

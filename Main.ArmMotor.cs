@@ -7,12 +7,19 @@
 //
 //   모터 세팅 파일
 //   · 저장은 디자이너 파일(.ojw)만 — [저장] 할 때마다 위치를 고른다 (기본 이름 motors_<축서명>.ojw, 처음 폴더 = 마지막으로 쓴 폴더 또는 urdf\armsetup).
-//     .ojw 에는 지금 3D 모델·DH 와 표의 모터 정보가 함께 들어간다 (디자이너에서 바로 열 수 있다). 방향 확인 체크는 칸이 없어 남지 않는다.
+//     .ojw 에는 지금 3D 모델·DH 와 표의 모터 정보가 함께 들어간다 (디자이너에서 바로 열 수 있다).
+//     2026-10-15: 저장은 텍스트 형식 .ojw 가 기본 (대화의 형식 칸에서 '옛 형식(바이너리)' 도 고를 수 있다 — 다른 프로그램·옛 DLL 용).
+//     확장 구역에 방향 확인·출처, 로봇 정의·로봇팔 설정(sagarm.txt), 수직 눈 확인 기록, 적용 중 처짐 보정 모델을 함께 담는다
+//     (바이너리면 끝 꼬리 블록 — 옛 프로그램은 무시한다). 담고 꺼내는 일은 전부 DLL (CArmMotorSet_t·CArmOjwExtras).
+//     [불러오기] 로 연 .ojw 에 로봇 정의·처짐 보정 모델이 있고 지금과 다르면 하나씩 묻는다 (기본 [아니오] — ArmMotor_OfferOjwExtras).
+//     방향 확인은 모터 표와 함께 (그 축의 매핑이 저장 때와 같을 때만), 눈 확인 기록은 정의 서명·모터 매핑 키가 지금과 같을 때만 되살린다.
 //   · 축 서명별 마지막 .ojw 경로는 urdf\armsetup\ojw_paths.txt 에 남는다 — 로봇이 바뀌면 그 파일을 저절로 불러온다
 //     (없으면 예전 motors_<축서명>.txt 를 읽기만 하고, 그것도 없으면 기본값). txt 는 더 이상 쓰지 않는다.
 //
 //   스레드
-//   · 연결·해제·읽기·토크·조그·영점·(연결 중) 세팅 적용은 버스를 쓰는 블로킹 호출 — ArmMotor_Run 이 배경 스레드에서 부른다.
+//   · 연결·해제·읽기·토크·재부팅·조그·영점·(연결 중) 세팅 적용은 버스를 쓰는 블로킹 호출 — ArmMotor_Run 이 배경 스레드에서 부른다.
+//   · [재부팅 (오류 지우기)] (10-16) — 전 서보 재부팅으로 하드웨어 오류(과부하 등)를 지운다 (DLL CArmConn_t.Reboot). 오류가 없어도 연결 중·한가하면 누를 수 있다.
+//     재부팅하면 토크가 꺼진다 (확인창 — 팔을 받칠 것). 읽기에서 하드웨어 오류가 보이면 알림 줄·상태 줄이 이 버튼을 안내한다.
 //   · 연결 객체의 StateChanged·로그는 작업 스레드에서 올 수 있다 — BeginInvoke 로만 화면에 넘긴다 (Invoke 로 기다리지 않는다).
 //   · 따라가기(FollowOnce)는 UI 타이머에서 — 표 칸에 아직 커밋 안 된 입력이 있거나 커밋이 줄 서 있거나 이 탭의 확인창이 떠 있으면 건너뛴다.
 //     읽기 안에서 DoEvents 를 돌므로 그사이 끼어든 UI 이벤트가 같은 스레드에서 연결 잠금 함수를 부르면 "사용 중: 따라가기" 로 거부된다
@@ -212,10 +219,17 @@ namespace MakeUrdf
         /// bOwnPort = 그 도구가 포트를 따로 연다(①②④⑤~⑧) — 로봇팔 세팅 탭이 연결돼 있으면 같은 포트를 두 곳에서 열 수 없으므로
         ///   토크 OFF 이고 한가하면 연결을 해제하고 진행할지 묻고([예] → 연결 해제, 토크 OFF 그대로), 토크 ON 이거나 탭이 동작 중이면 거부한다
         ///   (토크를 끌지는 사용자가 정한다 — 끄면 팔이 처질 수 있다). 끝난 뒤 로봇팔 세팅 탭에서 다시 [연결] 하면 된다.
-        /// bOwnPort = false (⑨) — 연결 중이면 그 연결을 빌리므로 연결 상태는 보지 않는다 (부르는 쪽이 연결이 없을 때만 부른다)</summary>
+        /// bOwnPort = false (⑨) — 연결 중이면 그 연결을 빌리므로 연결 상태는 보지 않는다 (부르는 쪽이 연결이 없을 때만 부른다).
+        /// 적용 예제 실행기가 열려 있거나 그 뒤 다시 연결을 기다리는 동안은 (Main.ArmRunner.cs) 둘 다 거부한다 — 포트를 그 창이 쓰거나 곧 다시 연결한다 (10-15 검토)</summary>
         private bool ArmMotor_ToolPort(string strWhat, bool bOwnPort, out int nPort, out int nBaud)
         {
             nPort = 0; nBaud = 0;
+            if (Runner_IsOpen() || Runner_RePending())
+            {
+                ArmMotor_MsgBox(strWhat + " — " + (Runner_IsOpen() ? Runner_OpenText() + ".\r\n실행기를 닫은 뒤 다시 누르십시오." : Runner_PendingText() + ".\r\n다시 연결된 뒤 누르십시오."),
+                                MessageBoxIcon.Information);
+                return false;
+            }
             if (bOwnPort && Extra_IsBusy())                            // 다른 측정이 같은 포트를 쓰는 중 (①②④ 는 자기 스레드만 보던 틈)
             {
                 ArmMotor_MsgBox(strWhat + " — 다른 측정이 진행 중입니다 (같은 포트를 씁니다). 끝난 뒤 다시 누르십시오.", MessageBoxIcon.Warning);
@@ -284,11 +298,12 @@ namespace MakeUrdf
         /// <summary>로봇팔 연결이 토크를 붙잡고 있나 (연결 && 토크 ON) — 적용·되돌리기 확인창이 "새 보정은 다음 동작에 걸쳐 들어온다" 를 덧붙일 때</summary>
         private bool ArmMotor_TorqueHeld() { return m_ArmConn != null && m_ArmConn.IsConnected && m_ArmConn.IsTorqueOn; }
 
-        /// <summary>처짐 보정의 관절 모델이 켜져 있나 — 켜져 있으면 실물로 보내는 모션 틱마다(SendPose) 보정이 얹힌다 (관절 모델이 없는 보정은 실물 명령에 얹지 않는다)</summary>
+        /// <summary>처짐 보정의 관절 모델(또는 손목 공구 기울기 보정 — 10-15)이 켜져 있나 — 켜져 있으면 실물로 보내는 모션 틱마다(SendPose) 보정이 얹힌다
+        /// (관절 모델·기울기 보정이 없는 보정은 실물 명령에 얹지 않는다)</summary>
         private bool ArmMotor_CompJointOn()
         {
             Ojw.C3d.CSagComp m = (m_C3d != null) ? m_C3d.SagComp_Get() : null;
-            return m != null && m.Enabled && m.HasJoint;
+            return m != null && m.Enabled && (m.HasJoint || m.HasWristTilt);
         }
 
         /// <summary>조그를 막는 처짐 보정 상태의 사유 (없으면 ""). 어느 스레드에서 불러도 된다 (머리 주석 '처짐 보정과 조그').
@@ -383,7 +398,7 @@ namespace MakeUrdf
                     // 3D 는 이미 새 로봇이다 — 보관 파일의 모터 정보만 옛 세팅이다 ([불러오기] 로 그 축만 가져올 수 있다)
                     string strAuto = ArmMotor_AutosavePath(strDir, m_ArmEdit.Axes);
                     string w;
-                    if (m_ArmEdit.SaveDesignerFile(m_C3d, strAuto, out w))
+                    if (m_ArmEdit.SaveDesignerFile(m_C3d, strAuto, strDir, Ojw.C3d.EOjwFileFormat.Text, out w))
                         ArmMotor_Log("로봇이 바뀜 — 저장 안 된 모터 세팅을 보관: " + strAuto + " (모터 정보만 옛 세팅 — 3D 모델은 바뀐 로봇)" +
                                      ((w.Length > 0) ? " / " + w.Replace("\r\n", " / ") : ""));
                     else ArmMotor_Log("★로봇이 바뀜 — 저장 안 된 모터 세팅 보관 실패: " + w.Replace("\r\n", " / "));
@@ -413,12 +428,16 @@ namespace MakeUrdf
                 {
                     Ojw.CArmMotorSet_t s = Ojw.CArmMotorSet_t.CreateDefault(anAxes, strRobot);
                     string strWhy;
-                    if (s.ImportDesignerFile(strOjw, out strWhy) < 0) ArmMotor_Log("★디자이너 파일을 읽지 못함 — 다음 순서로: " + strWhy.Replace("\r\n", " / "));
+                    Ojw.C3d.COjwFileExt ext;
+                    if (s.ImportDesignerFile(strOjw, out ext, out strWhy) < 0) ArmMotor_Log("★디자이너 파일을 읽지 못함 — 다음 순서로: " + strWhy.Replace("\r\n", " / "));
                     else
                     {
                         set = s;
                         strFrom = strOjw;
                         ArmMotor_Log("모터 세팅 불러옴 (디자이너 파일): " + strOjw + " — " + strWhy.Replace("\r\n", " / "));
+                        // 덧붙임(로봇 정의·처짐 보정 모델·눈 확인 기록)은 여기서 적용하지 않는다 — 대화창 없이 불리는 길 (MakeAll). [불러오기] 로 열면 묻는다
+                        string strExtra = Ojw.CArmOjwExtras.From(ext).Describe();
+                        if (strExtra.Length > 0) ArmMotor_Log("이 파일의 덧붙임(" + strExtra + ")은 적용하지 않음 — 쓰려면 [불러오기] 로 이 파일을 여십시오 (하나씩 묻습니다)");
                     }
                 }
             }
@@ -593,6 +612,7 @@ namespace MakeUrdf
                 bBold = bTq;
                 if (bMis) { strState += "\r\n모터 구성 바뀜 — 다시 연결"; cState = Color.Red; }
                 else if (strOwner != null) { strState += "\r\n사용 중: " + strOwner; cState = Color.DarkOrange; }
+                else if (ArmMotor_HwErrList(m_ArmConn.LastState).Length > 0) { strState += "\r\n하드웨어 오류 → 재부팅"; cState = Color.Red; }   // 마지막 읽기 — 알림 줄에 축·절차
                 else if (bTq && ArmMotor_CompBlockReason().Length > 0) strState += "\r\n조그 막힘 (보정)";   // 사유·절차는 조그를 누르면 보인다
                 else if (m_ArmConn.NeedsSync) strState += "\r\n움직이기 전 다시 맞춤";
             }
@@ -607,6 +627,7 @@ namespace MakeUrdf
             btnArmTorque.Text = bTq ? "토크 끄기" : "토크 켜기";
             btnArmTorque.BackColor = bTq ? ARM_BTN_OFF : ARM_BTN_REAL;
             btnArmTorque.Enabled = bConn && !bBusy && !bMis;
+            btnArmReboot.Enabled = bConn && !bBusy;             // 오류가 없어도 언제든 (연결 중·한가할 때)
             btnArmRead.Enabled = bConn && !bBusy;
             btnArmJogMinus.Enabled = btnArmJogPlus.Enabled = bConn && bTq && nSel >= 0 && !bBusy && !bMis;
             btnArmSetZero.Enabled = bConn && nSel >= 0 && !bBusy;
@@ -753,13 +774,13 @@ namespace MakeUrdf
         }
 
         /// <summary>그 축이 저장 기준과 다른가 (표 키마다 GetField 비교 — 표시 문자열 비교만).
-        /// 방향 확인 체크는 보지 않는다 — .ojw 에 칸이 없어 저장해도 남지 않는다</summary>
+        /// 방향 확인 체크도 본다 — .ojw 의 확장 구역(armMotors)에 남는다 (2026-10-15)</summary>
         private bool ArmMotor_RowDirty(int nAxis)
         {
             if (m_ArmEdit == null || m_ArmSaved == null) return false;
             if (m_ArmSaved.Get(nAxis) == null) return true;
             foreach (string k in Ojw.CArmMotorSet_t.FieldKeys)
-                if (k != "checked" && m_ArmEdit.GetField(nAxis, k) != m_ArmSaved.GetField(nAxis, k)) return true;
+                if (m_ArmEdit.GetField(nAxis, k) != m_ArmSaved.GetField(nAxis, k)) return true;
             return false;
         }
 
@@ -969,10 +990,13 @@ namespace MakeUrdf
             }
             string strInitDir, strName, strPath;
             ArmMotor_OjwDialogStart(strDir, m_ArmEdit.Axes, out strInitDir, out strName);
+            Ojw.C3d.EOjwFileFormat eFormat;
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "모터 세팅 저장 (디자이너 파일) — ID " + Ojw.CArmMotorSet_t.RangeText(m_ArmEdit.Axes);
-                dlg.Filter = "디자이너 파일 (*.ojw)|*.ojw";
+                // 형식 칸: [1] 텍스트 형식 (기본 — 늘릴 수 있는 형식) / [2] 옛 형식 바이너리 (다른 프로그램·옛 DLL 이 읽는다 — 덧붙임은 끝 꼬리 블록)
+                dlg.Filter = "디자이너 파일 — 텍스트 형식 (*.ojw)|*.ojw|디자이너 파일 — 옛 형식(바이너리, 다른 프로그램·옛 DLL 용) (*.ojw)|*.ojw";
+                dlg.FilterIndex = 1;
                 dlg.DefaultExt = "ojw";
                 dlg.AddExtension = true;
                 dlg.OverwritePrompt = true;
@@ -983,10 +1007,11 @@ namespace MakeUrdf
                 try { if (dlg.ShowDialog(this) != DialogResult.OK) return false; }
                 finally { m_bArmModal = false; }
                 strPath = dlg.FileName;
+                eFormat = (dlg.FilterIndex == 2) ? Ojw.C3d.EOjwFileFormat.Binary : Ojw.C3d.EOjwFileFormat.Text;
             }
             if (string.IsNullOrEmpty(m_ArmEdit.strRobot) && !string.IsNullOrEmpty(m_strLastExampleName)) m_ArmEdit.strRobot = m_strLastExampleName;   // 표시용
             string strWhy;
-            if (!m_ArmEdit.SaveDesignerFile(m_C3d, strPath, out strWhy))
+            if (!m_ArmEdit.SaveDesignerFile(m_C3d, strPath, strDir, eFormat, out strWhy))   // 덧붙임 = 이 urdf 폴더의 sagarm.txt·눈 확인 기록·적용 중 처짐 보정 모델
             {
                 ArmMotor_MsgBox("모터 세팅을 저장하지 못했습니다:\r\n" + strWhy, MessageBoxIcon.Error);
                 return false;
@@ -996,7 +1021,9 @@ namespace MakeUrdf
                 ArmMotor_Log("★" + strRecentWhy + " — 다음에 로봇이 바뀔 때 이 파일을 저절로 불러오지 못할 수 있음");
             m_ArmSaved = m_ArmEdit.Clone();
             m_strArmFile = strPath;
-            ArmMotor_Log("모터 세팅 저장 (디자이너 파일): " + strPath);
+            string strExtras = Ojw.CArmOjwExtras.Collect(strDir).Describe();
+            ArmMotor_Log("모터 세팅 저장 (디자이너 파일, " + ((eFormat == Ojw.C3d.EOjwFileFormat.Text) ? "텍스트 형식" : "옛 형식 바이너리 — 덧붙임은 끝 꼬리 블록, 옛 프로그램은 무시") + "): " + strPath +
+                         " — 담은 것: 모터 표·방향 확인" + ((strExtras.Length > 0) ? ", " + strExtras : ""));
             if (strWhy.Length > 0)
             {
                 ArmMotor_Log("★" + strWhy.Replace("\r\n", " / "));
@@ -1016,6 +1043,7 @@ namespace MakeUrdf
         {
             if (m_ArmConn == null) return;
             if (ArmMotor_IsBusy()) { ArmMotor_MsgBox("로봇팔이 사용 중입니다 — 끝난 뒤 다시.", MessageBoxIcon.Information); return; }
+            if (!m_ArmConn.IsConnected && Runner_IsOpen()) { ArmMotor_MsgBox("연결 — " + Runner_OpenText() + ".", MessageBoxIcon.Information); return; }   // 포트는 적용 예제 실행기가 쓰는 중 (Main.ArmRunner.cs)
             if (!m_ArmConn.IsConnected)
             {
                 int nPort, nBaud;
@@ -1039,16 +1067,10 @@ namespace MakeUrdf
                             ArmMotor_MsgBox("연결하지 못했습니다:\r\n\r\n" + strRep, MessageBoxIcon.Warning);
                             return;
                         }
-                        ArmMotor_SetMsg(ArmMotor_FirstLine(strRep), false);
+                        string strHw = ArmMotor_HwErrHint(m_ArmConn.LastState);   // 하드웨어 오류가 읽혔으면 지우는 길을 알린다
+                        ArmMotor_SetMsg(ArmMotor_FirstLine(strRep) + ((strHw.Length > 0) ? " · " + strHw : ""), strHw.Length > 0);
                         ArmMotor_FillGrid(false);
-                        if (m_ArmConn.IsTorqueOn)       // 서보가 이미 토크를 붙잡고 있던 경우 — 연결은 그 상태를 이어받는다 (새로 켜지 않음)
-                        {
-                            string strComp = ArmMotor_CompBlockReason();
-                            ArmMotor_MsgBox("서보 토크가 이미 켜져 있던 상태를 이어받았습니다 (새로 켜지 않음).\r\n" +
-                                            "따라가기는 토크 OFF 에서만 됩니다. 연결 해제·창 닫기 때 토크를 어떻게 할지 묻습니다.\r\n\r\n" +
-                                            ((strComp.Length > 0) ? "★" + strComp + " — 조그(방향 확인)는 막힙니다: " + ArmMotor_CompBlockHint(strComp) + "\r\n\r\n" : "") +
-                                            strRep, MessageBoxIcon.Information);
-                        }
+                        if (m_ArmConn.IsTorqueOn) ArmMotor_AdoptNotice("", strRep);   // 서보가 이미 토크를 붙잡고 있던 경우 — 연결은 그 상태를 이어받는다 (새로 켜지 않음)
                     });
             }
             else
@@ -1070,6 +1092,18 @@ namespace MakeUrdf
                         ArmMotor_FillGrid(false);
                     });
             }
+        }
+
+        /// <summary>서보 토크를 이어받은 연결의 알림 (연결 버튼, 적용 예제 실행기를 닫은 뒤 다시 연결에서 처짐 보정을 되살리지 못했을 때 — Main.ArmRunner.cs).
+        /// strHead = 앞에 붙일 글 ("" = 없음), strRep = 연결 보고 (이어받기·처짐 보정 끔 ADOPT_COMP_OFF 줄 포함)</summary>
+        private void ArmMotor_AdoptNotice(string strHead, string strRep)
+        {
+            string strComp = ArmMotor_CompBlockReason();
+            ArmMotor_MsgBox((strHead ?? "") +
+                            "서보 토크가 이미 켜져 있던 상태를 이어받았습니다 (새로 켜지 않음).\r\n" +
+                            "따라가기는 토크 OFF 에서만 됩니다. 연결 해제·창 닫기 때 토크를 어떻게 할지 묻습니다.\r\n\r\n" +
+                            ((strComp.Length > 0) ? "★" + strComp + " — 조그(방향 확인)는 막힙니다: " + ArmMotor_CompBlockHint(strComp) + "\r\n\r\n" : "") +
+                            strRep, MessageBoxIcon.Information);
         }
 
         private void btnArmTorque_Click(object sender, EventArgs e)
@@ -1124,6 +1158,58 @@ namespace MakeUrdf
             }
         }
 
+        /// <summary>[재부팅 (오류 지우기)] — 전 서보 재부팅으로 하드웨어 오류를 지운다 (DLL CArmConn_t.Reboot). 오류가 없어도 언제든 (연결 중·한가할 때).
+        /// 확인 (기본 [아니오]) → 배경 스레드 → 보고는 로그, 요약은 알림 줄 (무응답·남은 오류가 있으면 확인창도). 적용 예제 실행기가 열려 있으면 하지 않는다</summary>
+        private void btnArmReboot_Click(object sender, EventArgs e)
+        {
+            const string T = "재부팅 (오류 지우기)";
+            if (m_ArmConn == null || !m_ArmConn.IsConnected) return;
+            if (ArmMotor_IsBusy()) { ArmMotor_MsgBox(T + " — 로봇팔이 사용 중입니다. 끝난 뒤 다시.", MessageBoxIcon.Information); return; }
+            if (Runner_IsOpen()) { ArmMotor_MsgBox(T + " — " + Runner_OpenText() + ".\r\n실행기를 닫은 뒤 다시 누르십시오.", MessageBoxIcon.Information); return; }   // 포트는 그 창의 것
+            string strNow = ArmMotor_HwErrList(m_ArmConn.LastState);
+            if (!ArmMotor_Confirm("모든 다이나믹셀을 재부팅해 하드웨어 오류를 지웁니다.\r\n" +
+                                  "재부팅하면 토크가 꺼져 팔이 떨어질 수 있으니 손으로 받치십시오. 필요하면 뒤에 [토크 켜기].\r\n\r\n" +
+                                  ((strNow.Length > 0) ? "마지막으로 읽은 하드웨어 오류: " + strNow + "\r\n\r\n" : "") +
+                                  "받친 뒤 [예] 를 누르십시오.", T)) return;
+            bool bOk = false;
+            string strRep = "";
+            ArmMotor_SetMsg("재부팅 중 … 서보가 다시 대답하기를 기다립니다 (보통 1~2초)", false);
+            ArmMotor_Run("재부팅", delegate() { bOk = m_ArmConn.Reboot(null, out strRep); return null; },
+                delegate(string r)
+                {
+                    ArmMotor_Log((bOk ? "재부팅 보고:\r\n" : "재부팅 거부: ") + strRep);
+                    if (!bOk)
+                    {
+                        ArmMotor_SetMsg("재부팅 거부 — " + ArmMotor_FirstLine(strRep), true);
+                        ArmMotor_MsgBox("재부팅하지 않았습니다:\r\n\r\n" + strRep, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    string strHead = ArmMotor_FirstLine(strRep);
+                    bool bWarn = strHead.IndexOf('★') >= 0;                // DLL 요약 줄의 ★ = 무응답·남은 오류
+                    ArmMotor_SetMsg(strHead.Replace("★", "") + " · 토크 OFF", bWarn);
+                    ArmMotor_FillGrid(false);
+                    if (bWarn) ArmMotor_MsgBox("재부팅했지만 확인할 것이 있습니다:\r\n\r\n" + strRep, MessageBoxIcon.Warning);
+                });
+        }
+
+        /// <summary>마지막 읽기에서 하드웨어 오류(주소 70 ≠ 0)가 있는 축 — "ID 12 (0x20 과부하), …". 없으면 ""</summary>
+        private static string ArmMotor_HwErrList(Ojw.CArmMotorState_t[] aSt)
+        {
+            if (aSt == null) return "";
+            List<string> lst = new List<string>();
+            foreach (Ojw.CArmMotorState_t s in aSt)
+                if (s != null && s.bResponded && s.nHwError != 0)
+                    lst.Add("ID " + s.nAxis.ToString(CultureInfo.InvariantCulture) + " (" + Ojw.CArmConn_t.HwErrorText(s.nHwError) + ")");
+            return string.Join(", ", lst.ToArray());
+        }
+
+        /// <summary>알림 줄의 하드웨어 오류 안내 — "하드웨어 오류 ID 12 (0x20 과부하) — [재부팅 (오류 지우기)] 로 지울 수 있음". 없으면 ""</summary>
+        private static string ArmMotor_HwErrHint(Ojw.CArmMotorState_t[] aSt)
+        {
+            string s = ArmMotor_HwErrList(aSt);
+            return (s.Length > 0) ? "하드웨어 오류 " + s + " — [재부팅 (오류 지우기)] 로 지울 수 있음" : "";
+        }
+
         // ════════════════════════════════════════════════════════════
         // 모터 세팅 버튼
         // ════════════════════════════════════════════════════════════
@@ -1145,9 +1231,10 @@ namespace MakeUrdf
                         if (s != null && s.bModelFilled && m_ArmEdit != null &&
                             m_ArmEdit.SetField(s.nAxis, "model", s.nModel.ToString(CultureInfo.InvariantCulture), out w)) nFill++;
                     }
+                    string strHw = ArmMotor_HwErrHint(aSt);             // 하드웨어 오류가 읽혔으면 지우는 길을 알린다
                     string strMsg = "읽기 — " + aSt.Length + "축" + ((strWhy.Length > 0) ? " · " + strWhy.Replace("\r\n", " / ") : "") +
-                                    ((nFill > 0) ? " · 기종 " + nFill + "축 채움 (저장 안 됨)" : "");
-                    ArmMotor_SetMsg(strMsg, strWhy.Length > 0);
+                                    ((nFill > 0) ? " · 기종 " + nFill + "축 채움 (저장 안 됨)" : "") + ((strHw.Length > 0) ? " · " + strHw : "");
+                    ArmMotor_SetMsg(strMsg, strWhy.Length > 0 || strHw.Length > 0);
                     ArmMotor_Log(strMsg);
                     foreach (Ojw.CArmMotorState_t s in aSt)
                         if (s != null && s.strNote.Length > 0) ArmMotor_Log("  ID " + s.nAxis + ": " + s.strNote);
@@ -1306,12 +1393,15 @@ namespace MakeUrdf
             }
             string strWhy;
             Ojw.CArmMotorSet_t set;
+            Ojw.C3d.COjwFileExt extLoaded = null;                // .ojw 의 확장 구역 (덧붙임 — 적용한 뒤 하나씩 묻는다)
+            string strExtras = "";
             bool bOjw = string.Equals(Path.GetExtension(strPath), ".ojw", StringComparison.OrdinalIgnoreCase);
             if (bOjw)
             {
                 set = m_ArmEdit.Clone();                         // 이 표의 축만 — 서명은 늘 같다
-                if (set.ImportDesignerFile(strPath, out strWhy) < 0) { ArmMotor_MsgBox("불러오지 못했습니다:\r\n\r\n" + strWhy, MessageBoxIcon.Warning); return; }
+                if (set.ImportDesignerFile(strPath, out extLoaded, out strWhy) < 0) { ArmMotor_MsgBox("불러오지 못했습니다:\r\n\r\n" + strWhy, MessageBoxIcon.Warning); return; }
                 ArmMotor_Log("디자이너 파일 읽음: " + strWhy.Replace("\r\n", " / "));
+                strExtras = Ojw.CArmOjwExtras.From(extLoaded).Describe();
             }
             else
             {
@@ -1334,6 +1424,7 @@ namespace MakeUrdf
             if (!ArmMotor_Confirm("불러온 모터 세팅을 적용합니다.\r\n파일: " + strPath + "\r\n\r\n바뀌는 방향·영점: " +
                                   ((strDiff.Length > 0) ? strDiff : "없음 (리밋·이름 등만)") +
                                   ((bOjw && strWhy.Length > 0) ? "\r\n\r\n" + strWhy : "") +
+                                  ((strExtras.Length > 0) ? "\r\n\r\n이 파일의 덧붙임: " + strExtras + " — 모터 세팅을 적용한 뒤 지금과 다른 것만 하나씩 묻습니다 (기본 [아니오])" : "") +
                                   "\r\n\r\n세팅을 바꾸는 순간 실물은 움직이지 않습니다 (3D 를 새 해석으로 옮김).\r\n적용할까요?", "모터 세팅 불러오기")) return;
             Ojw.CArmMotorSet_t prev = m_ArmEdit;
             string strDefault = Ojw.CArmMotorSet_t.DefaultPath(strUrdf, anAxes);
@@ -1350,7 +1441,100 @@ namespace MakeUrdf
                     if (!Ojw.CArmMotorSet_t.SetRecentOjw(strUrdf, set.Signature, strLoaded, out strRecentWhy)) ArmMotor_Log("★" + strRecentWhy);
                 }
                 ArmMotor_Log("모터 세팅 불러와 적용: " + strLoaded + ((strDiff.Length > 0) ? " (" + strDiff + ")" : ""));
+                if (extLoaded != null && strExtras.Length > 0)
+                {
+                    Ojw.CArmMotorSet_t setLoaded = set.Clone();
+                    try { BeginInvoke(new Action(delegate() { ArmMotor_OfferOjwExtras(extLoaded, setLoaded); })); }   // 표를 다시 채운 뒤에 묻는다
+                    catch { }
+                }
             });
+        }
+
+        /// <summary>[불러오기] 로 연 .ojw 의 덧붙임 (2026-10-15) — 모터 세팅을 적용한 뒤 (UI 스레드). 지금과 다른 것만 하나씩 묻는다 (기본 [아니오]):
+        /// ① 로봇 정의·로봇팔 설정 → sagarm.txt (ArmSetup_SaveCfg — 로봇 정의 [확인·저장]·고급 페이지와 같은 저장 길. 마지막 계획·결과 파일 칸은 그대로)
+        /// ② 처짐 보정 모델 → DLL SagRun_ActivateText (적용 중 파일 백업 + 1초 전환 — ⑥ 적용과 같은 규칙·같은 뒤처리)
+        /// ③ 수직 눈 확인 기록 — 묻지 않는다. 정의 서명·모터 매핑 키가 지금(① 뒤의 정의, 불러온 모터 세팅)과 같을 때만 되살린다 (DLL SagPrac_EyeRestore).
+        /// 판단·파일은 전부 DLL (CArmOjwExtras·CSagArmSetup·C3d). 로봇팔이 동작 중이면 ①② 는 묻지 않고 로그에만</summary>
+        private void ArmMotor_OfferOjwExtras(Ojw.C3d.COjwFileExt ext, Ojw.CArmMotorSet_t set)
+        {
+            if (m_C3d == null || IsDisposed) return;
+            Ojw.CArmOjwExtras x = Ojw.CArmOjwExtras.From(ext);
+            if (x.IsEmpty) return;
+            const string T = "모터 세팅 불러오기 — 덧붙임";
+            Ojw.CSim2Real.DLog L = new Ojw.CSim2Real.DLog(ArmMotor_Log);
+            ArmSetup_SyncCfg();                                      // 지금 sagarm.txt 와 맞춘 뒤 비교 (밖에서 고쳤으면 다시 읽음)
+            string strDir = m_strArmCfgDir;
+            bool bBusy = ArmSetup_AnyBusy();
+
+            // ① 로봇 정의·로봇팔 설정
+            if (x.HasRobotDef)
+            {
+                Ojw.C3d.CSagArmSetup def = x.RobotDef();
+                string strDiff = (m_ArmCfg != null) ? Ojw.C3d.CSagArmSetup.DescribeDiff(m_ArmCfg, def) : "";
+                if (m_ArmCfg == null || strDir == null || m_strArmCfgFail != null) ArmMotor_Log("★" + T + " — " + Ojw.C3d.CSagArmSetup.FILE + " 를 읽지 못해 로봇 정의를 묻지 않음");
+                else if (strDiff.Length == 0) ArmMotor_Log(T + " — 로봇 정의·설정: 지금 " + Ojw.C3d.CSagArmSetup.FILE + " 와 같음");
+                else if (bBusy) ArmMotor_Log("★" + T + " — 로봇팔이 동작 중이라 로봇 정의를 묻지 않음 (" + strDiff + ") — 끝난 뒤 다시 [불러오기]");
+                else
+                {
+                    Ojw.C3d.CSagDefCheck chk = null;
+                    try { ArmDef_Prepare(); chk = m_C3d.SagDef_Check(def.Arm); } catch { chk = null; }
+                    string strChk = (chk == null) ? "" : (chk.Ok ? "지금 3D 와 맞음 (" + chk.Summary + ")" : "★지금 3D 와 맞지 않음 — " + chk.Why + " (적용해도 작업은 정의 확인에서 거절됩니다)");
+                    string strLoadWarn = (def.LoadWarn ?? "").Length > 0 ? "\r\n★파일의 설정 글 경고: " + def.LoadWarn : "";
+                    if (ArmMotor_Confirm("이 .ojw 에 로봇 정의·로봇팔 설정(" + Ojw.C3d.CSagArmSetup.FILE + ")이 들어 있고 지금 설정과 다릅니다.\r\n\r\n" +
+                                         "다른 것: " + strDiff.Replace(" / ", "\r\n") + "\r\n" + strChk + strLoadWarn + "\r\n\r\n" +
+                                         "[예]  " + Ojw.C3d.CSagArmSetup.FILE + " 에 적용 (지금 설정을 덮어씀 — 마지막 계획·결과 파일 칸은 그대로).\r\n" +
+                                         "      정의가 바뀌면 처짐 보정 실습은 1. 학습부터 다시입니다.\r\n" +
+                                         "[아니오]  그대로 둠", T))
+                    {
+                        string strWarn = "";
+                        bool bOk = ArmSetup_SaveCfg(strDir, delegate(Ojw.C3d.CSagArmSetup c) { strWarn = c.CopySettingsFromText(x.RobotDefText); });
+                        if (bOk)
+                        {
+                            ArmMotor_Log(T + " — 로봇 정의·설정을 " + Ojw.C3d.CSagArmSetup.FILE + " 에 적용 (" + strDiff + ")" + ((strWarn.Length > 0) ? " / 경고: " + strWarn : ""));
+                            ArmSetup_RefreshPage();
+                            Prac_Refresh();
+                            ArmDef_FillUi(m_ArmCfg.Arm);
+                            ArmSetup_UpdateEnable();
+                        }
+                        else ArmMotor_MsgBox(T + " — " + Ojw.C3d.CSagArmSetup.FILE + " 에 적용하지 못했습니다" +
+                                             ((ArmSetup_CfgWarn().Length > 0) ? " (" + ArmSetup_CfgWarn() + ")" : " (Log 탭)") + ".", MessageBoxIcon.Warning);
+                    }
+                    else ArmMotor_Log(T + " — 로봇 정의·설정은 적용하지 않음 (" + strDiff + ")");
+                }
+            }
+
+            // ② 처짐 보정 모델
+            if (x.HasSagComp)
+            {
+                if (strDir == null) ArmMotor_Log("★" + T + " — urdf 폴더를 몰라 처짐 보정 모델을 묻지 않음");
+                else if (Ojw.C3d.SagRun_SameAsActive(x.SagCompText, strDir)) ArmMotor_Log(T + " — 처짐 보정 모델: 지금 적용 중인 모델과 같음");
+                else if (bBusy || Ojw.C3d.SagRun_IsBusy) ArmMotor_Log("★" + T + " — 로봇팔이 동작 중이라 처짐 보정 모델을 묻지 않음 — 끝난 뒤 다시 [불러오기]");
+                else if (ArmMotor_Confirm("이 .ojw 에 처짐 보정 모델이 들어 있고 지금 적용 중인 모델과 다릅니다.\r\n\r\n" +
+                                          "파일의 모델: " + Ojw.C3d.SagRun_ModelTextBrief(x.SagCompText) + "\r\n\r\n" +
+                                          "[예]  적용 — 결과 폴더에 sagcomp_model_ojw_<시각>.txt 로 쓰고 ⑥ 적용과 같이 적용합니다\r\n" +
+                                          "      (지금 적용 중 파일은 sagcomp_backup 에 백업, 1초에 걸쳐 바뀜 — 다른 기구학·관절 구성이면 DLL 이 거절)" + ArmSetup_SwitchNote() + "\r\n" +
+                                          "[아니오]  그대로 둠", T))
+                {
+                    string strRes, strBak, rep;
+                    bool bOk = m_C3d.SagRun_ActivateText(x.SagCompText, strDir, ArmSetup_MapKey(), L, out strRes, out strBak, out rep);
+                    ArmSetup_AfterSwitch("처짐 보정 모델 적용 (.ojw)", bOk, rep);
+                }
+                else ArmMotor_Log(T + " — 처짐 보정 모델은 적용하지 않음");
+            }
+
+            // ③ 수직 눈 확인 기록 — 정의 서명·모터 매핑 키가 같을 때만 (묻지 않음)
+            if (x.HasEyeRecord)
+            {
+                if (strDir == null || m_ArmCfg == null) ArmMotor_Log("★" + T + " — urdf 폴더·설정을 몰라 수직 눈 확인 기록을 되살리지 않음");
+                else
+                {
+                    ArmDef_Prepare();                                // 정의 서명 = 지금 3D 의 수식으로
+                    string why;
+                    bool bOk = m_C3d.SagPrac_EyeRestore(strDir, m_ArmCfg.Arm, set, x.EyeRecordText, L, out why);
+                    ArmMotor_Log(T + " — 수직 눈 확인 기록: " + (bOk ? ((why.Length > 0) ? why : "되살림") : "되살리지 않음 — " + why + " (수직 눈 확인은 선택 사항)"));
+                    Prac_Refresh();
+                }
+            }
         }
 
         private void btnArmImportAuto_Click(object sender, EventArgs e)

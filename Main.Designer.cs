@@ -144,6 +144,7 @@
             this.txtArmBaud = new System.Windows.Forms.TextBox();
             this.btnArmConnect = new System.Windows.Forms.Button();
             this.btnArmTorque = new System.Windows.Forms.Button();
+            this.btnArmReboot = new System.Windows.Forms.Button();
             this.lblArmState = new System.Windows.Forms.Label();
             this.tabArmInner = new System.Windows.Forms.TabControl();
             this.tabArmPrac = new System.Windows.Forms.TabPage();
@@ -152,8 +153,6 @@
             this.chkPracDry = new System.Windows.Forms.CheckBox();
             this.btnPrac1 = new System.Windows.Forms.Button();
             this.btnPrac2 = new System.Windows.Forms.Button();
-            this.btnPrac3 = new System.Windows.Forms.Button();
-            this.btnPrac4 = new System.Windows.Forms.Button();
             this.lblPracStep = new System.Windows.Forms.Label();
             this.picPracChart = new System.Windows.Forms.PictureBox();
             this.lblPracResult = new System.Windows.Forms.Label();
@@ -213,12 +212,16 @@
             this.lblDefDownSum = new System.Windows.Forms.Label();
             this.txtDefDownSum = new System.Windows.Forms.TextBox();
             this.lblDefDownInfo = new System.Windows.Forms.Label();
+            this.lblDefDownAuto = new System.Windows.Forms.Label();
             this.lblDefShowNote = new System.Windows.Forms.Label();
             this.btnDefSave = new System.Windows.Forms.Button();
             this.lblDefStatus = new System.Windows.Forms.Label();
             this.chkDefAdv = new System.Windows.Forms.CheckBox();
             this.lblDefEye = new System.Windows.Forms.Label();
             this.btnDefEye = new System.Windows.Forms.Button();
+            this.lblDefTilt = new System.Windows.Forms.Label();
+            this.chkDefEyeFar = new System.Windows.Forms.CheckBox();
+            this.btnDefTiltClear = new System.Windows.Forms.Button();
             this.grpDefAdv = new System.Windows.Forms.GroupBox();
             this.lblDefName = new System.Windows.Forms.Label();
             this.txtDefName = new System.Windows.Forms.TextBox();
@@ -230,6 +233,7 @@
             this.txtDefHold = new System.Windows.Forms.TextBox();
             this.lblDefTcpLen = new System.Windows.Forms.Label();
             this.txtDefTcpLen = new System.Windows.Forms.TextBox();
+            this.chkDefDownManual = new System.Windows.Forms.CheckBox();
             this.lblDefFixed = new System.Windows.Forms.Label();
             this.tabArmExp = new System.Windows.Forms.TabPage();
             this.grpArmPlan = new System.Windows.Forms.GroupBox();
@@ -276,6 +280,7 @@
             this.lblArmTwinSrc = new System.Windows.Forms.Label();
             this.cmbArmTwinSrc = new System.Windows.Forms.ComboBox();
             this.lblArmTwin = new System.Windows.Forms.Label();
+            this.lblArmTwinTool = new System.Windows.Forms.Label();
             this.btnArmStop = new System.Windows.Forms.Button();
             this.btnArmOpenDir = new System.Windows.Forms.Button();
             this.lblArmBusy = new System.Windows.Forms.Label();
@@ -2037,6 +2042,7 @@
             this.grpArmConn.Controls.Add(this.txtArmBaud);
             this.grpArmConn.Controls.Add(this.btnArmConnect);
             this.grpArmConn.Controls.Add(this.btnArmTorque);
+            this.grpArmConn.Controls.Add(this.btnArmReboot);
             this.grpArmConn.Controls.Add(this.lblArmState);
             this.grpArmConn.Location = new System.Drawing.Point(4, 2);
             this.grpArmConn.Name = "grpArmConn";
@@ -2047,35 +2053,35 @@
             // 
             // lblArmPort
             // 
-            this.lblArmPort.Location = new System.Drawing.Point(6, 24);
+            this.lblArmPort.Location = new System.Drawing.Point(2, 24);
             this.lblArmPort.Name = "lblArmPort";
-            this.lblArmPort.Size = new System.Drawing.Size(40, 23);
+            this.lblArmPort.Size = new System.Drawing.Size(32, 23);
             this.lblArmPort.TabIndex = 0;
             this.lblArmPort.Text = "포트";
             this.lblArmPort.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // txtArmPort
             // 
-            this.txtArmPort.Location = new System.Drawing.Point(48, 21);
+            this.txtArmPort.Location = new System.Drawing.Point(36, 21);
             this.txtArmPort.Name = "txtArmPort";
-            this.txtArmPort.Size = new System.Drawing.Size(64, 28);
+            this.txtArmPort.Size = new System.Drawing.Size(52, 28);
             this.txtArmPort.TabIndex = 1;
             this.txtArmPort.Text = "COM4";
             // 
             // lblArmBaud
             // 
-            this.lblArmBaud.Location = new System.Drawing.Point(116, 24);
+            this.lblArmBaud.Location = new System.Drawing.Point(90, 24);
             this.lblArmBaud.Name = "lblArmBaud";
-            this.lblArmBaud.Size = new System.Drawing.Size(40, 23);
+            this.lblArmBaud.Size = new System.Drawing.Size(32, 23);
             this.lblArmBaud.TabIndex = 2;
             this.lblArmBaud.Text = "속도";
             this.lblArmBaud.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
             // 
             // txtArmBaud
             // 
-            this.txtArmBaud.Location = new System.Drawing.Point(158, 21);
+            this.txtArmBaud.Location = new System.Drawing.Point(124, 21);
             this.txtArmBaud.Name = "txtArmBaud";
-            this.txtArmBaud.Size = new System.Drawing.Size(76, 28);
+            this.txtArmBaud.Size = new System.Drawing.Size(62, 28);
             this.txtArmBaud.TabIndex = 3;
             this.txtArmBaud.Text = "1000000";
             // 
@@ -2085,9 +2091,9 @@
             this.btnArmConnect.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnArmConnect.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
             this.btnArmConnect.ForeColor = System.Drawing.Color.White;
-            this.btnArmConnect.Location = new System.Drawing.Point(240, 15);
+            this.btnArmConnect.Location = new System.Drawing.Point(190, 15);
             this.btnArmConnect.Name = "btnArmConnect";
-            this.btnArmConnect.Size = new System.Drawing.Size(84, 36);
+            this.btnArmConnect.Size = new System.Drawing.Size(78, 36);
             this.btnArmConnect.TabIndex = 4;
             this.btnArmConnect.Text = "연결";
             this.btnArmConnect.UseVisualStyleBackColor = false;
@@ -2100,21 +2106,37 @@
             this.btnArmTorque.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnArmTorque.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
             this.btnArmTorque.ForeColor = System.Drawing.Color.White;
-            this.btnArmTorque.Location = new System.Drawing.Point(328, 15);
+            this.btnArmTorque.Location = new System.Drawing.Point(272, 15);
             this.btnArmTorque.Name = "btnArmTorque";
-            this.btnArmTorque.Size = new System.Drawing.Size(84, 36);
+            this.btnArmTorque.Size = new System.Drawing.Size(78, 36);
             this.btnArmTorque.TabIndex = 5;
             this.btnArmTorque.Text = "토크 켜기";
             this.btnArmTorque.UseVisualStyleBackColor = false;
             this.btnArmTorque.Click += new System.EventHandler(this.btnArmTorque_Click);
-            // 
+            //
+            // btnArmReboot
+            //
+            this.btnArmReboot.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(120)))), ((int)(((byte)(40)))));
+            this.btnArmReboot.Enabled = false;
+            this.btnArmReboot.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnArmReboot.Font = new System.Drawing.Font("맑은 고딕", 8F, System.Drawing.FontStyle.Bold);
+            this.btnArmReboot.ForeColor = System.Drawing.Color.White;
+            this.btnArmReboot.Location = new System.Drawing.Point(354, 15);
+            this.btnArmReboot.Name = "btnArmReboot";
+            this.btnArmReboot.Size = new System.Drawing.Size(78, 36);
+            this.btnArmReboot.TabIndex = 6;
+            this.btnArmReboot.Text = "재부팅\r\n(오류 지우기)";
+            this.tipArmExp.SetToolTip(this.btnArmReboot, "전 서보를 재부팅해 하드웨어 오류(과부하·과열·전압 등)를 지운다 — 오류가 없어도 언제든. 재부팅하면 토크가 꺼진다 (팔을 받칠 것)");
+            this.btnArmReboot.UseVisualStyleBackColor = false;
+            this.btnArmReboot.Click += new System.EventHandler(this.btnArmReboot_Click);
+            //
             // lblArmState
-            // 
+            //
             this.lblArmState.ForeColor = System.Drawing.Color.Gray;
-            this.lblArmState.Location = new System.Drawing.Point(416, 12);
+            this.lblArmState.Location = new System.Drawing.Point(436, 12);
             this.lblArmState.Name = "lblArmState";
-            this.lblArmState.Size = new System.Drawing.Size(128, 42);
-            this.lblArmState.TabIndex = 6;
+            this.lblArmState.Size = new System.Drawing.Size(109, 42);
+            this.lblArmState.TabIndex = 7;
             this.lblArmState.Text = "연결 안 됨";
             this.lblArmState.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
@@ -2138,8 +2160,6 @@
             this.tabArmPrac.Controls.Add(this.chkPracDry);
             this.tabArmPrac.Controls.Add(this.btnPrac1);
             this.tabArmPrac.Controls.Add(this.btnPrac2);
-            this.tabArmPrac.Controls.Add(this.btnPrac3);
-            this.tabArmPrac.Controls.Add(this.btnPrac4);
             this.tabArmPrac.Controls.Add(this.lblPracStep);
             this.tabArmPrac.Controls.Add(this.picPracChart);
             this.tabArmPrac.Controls.Add(this.lblPracResult);
@@ -2164,7 +2184,7 @@
             this.lblPracGuide.Name = "lblPracGuide";
             this.lblPracGuide.Size = new System.Drawing.Size(516, 72);
             this.lblPracGuide.TabIndex = 0;
-            this.lblPracGuide.Text = "로봇팔은 무게 때문에 처져서 3D 가 생각하는 끝 높이와 실제가 다릅니다.\r\n자 없이 바닥을 살짝 눌러 잽니다: 1 오차 재기 → 2 보정 데이터 만들기\r\n→ 3 효과 보기 (같은 점을 다시) → 4 적용 (그 뒤 모든 동작이 자동 보정)\r\n실물: 위에서 먼저 연결하고 팔 둘레를 비우십시오. 연결이 없으면 [3D만] 으로.";
+            this.lblPracGuide.Text = "로봇팔은 무게 때문에 처져서 3D 가 생각하는 끝 높이와 실제가 다릅니다.\r\n[1. 학습] 한 번이면 끝까지 저절로: 바닥을 살짝 눌러 차를 재고 → 보정을 학습 → 끝에 적용할지 묻습니다.\r\n[적용 예제 (파이썬)] 은 선택 — 학습한 보정으로 사각형을 그려 봅니다.\r\n실물: 위에서 먼저 연결하고 팔 둘레를 비우십시오. 연결이 없으면 [3D만] 으로.";
             // 
             // chkPracPrecise
             // 
@@ -2174,7 +2194,7 @@
             this.chkPracPrecise.Size = new System.Drawing.Size(232, 22);
             this.chkPracPrecise.TabIndex = 1;
             this.chkPracPrecise.Text = "정밀 (점을 더 많이 — 오래 걸림)";
-            this.tipArmExp.SetToolTip(this.chkPracPrecise, "끄면 빠르게 (수업용 — 세 단계 합쳐 약 10분), 켜면 점을 더 많이 (더 정확, 오래 걸림)");
+            this.tipArmExp.SetToolTip(this.chkPracPrecise, "끄면 빠르게 (수업용 — 학습 약 9분), 켜면 점을 더 많이 (더 정확 — 약 26분)");
             this.chkPracPrecise.UseVisualStyleBackColor = true;
             // 
             // chkPracDry
@@ -2197,57 +2217,27 @@
             this.btnPrac1.ForeColor = System.Drawing.Color.White;
             this.btnPrac1.Location = new System.Drawing.Point(8, 130);
             this.btnPrac1.Name = "btnPrac1";
-            this.btnPrac1.Size = new System.Drawing.Size(125, 44);
+            this.btnPrac1.Size = new System.Drawing.Size(300, 44);
             this.btnPrac1.TabIndex = 3;
-            this.btnPrac1.Text = "1. 오차 재기";
-            this.tipArmExp.SetToolTip(this.btnPrac1, "보정을 모두 끈 채 바닥을 살짝 눌러 점마다 3D 와 실물의 높이 차를 잰다 (처음이면 바닥부터 찾는다)");
+            this.btnPrac1.Text = "1. 학습";
+            this.tipArmExp.SetToolTip(this.btnPrac1, "한 번 누르면 끝까지: 바닥을 살짝 눌러 3D 와 실물의 높이 차 (기준) → 공중에서 관절 처짐 → 바닥 데이터 → 학습\r\n적용 중 보정은 끈 채 잰다. 끝나면 '이 보정을 적용할까요?' 를 묻는다 (처음이면 바닥부터 찾는다)");
             this.btnPrac1.UseVisualStyleBackColor = false;
             this.btnPrac1.Click += new System.EventHandler(this.btnPrac1_Click);
             // 
             // btnPrac2
             // 
-            this.btnPrac2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(130)))), ((int)(((byte)(180)))));
+            this.btnPrac2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(110)))), ((int)(((byte)(130)))));
             this.btnPrac2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnPrac2.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
             this.btnPrac2.ForeColor = System.Drawing.Color.White;
-            this.btnPrac2.Location = new System.Drawing.Point(137, 130);
+            this.btnPrac2.Location = new System.Drawing.Point(314, 130);
             this.btnPrac2.Name = "btnPrac2";
-            this.btnPrac2.Size = new System.Drawing.Size(125, 44);
+            this.btnPrac2.Size = new System.Drawing.Size(210, 44);
             this.btnPrac2.TabIndex = 4;
-            this.btnPrac2.Text = "2. 보정 데이터\r\n만들기";
-            this.tipArmExp.SetToolTip(this.btnPrac2, "공중에서 관절 처짐을 재고, 바닥을 더 눌러 데이터를 모아 보정 모델을 학습한다 (1 다음)");
+            this.btnPrac2.Text = "적용 예제 (파이썬)";
+            this.tipArmExp.SetToolTip(this.btnPrac2, "선택 — 파이썬 예제 실행기를 연다: 적용한 보정으로 사각형·둥근 사각형을 3D 와 실물로 그려 본다\r\n적용 중 모델(urdf\\sagcomp_model.txt)·STL 폴더를 넘기고, 로봇팔 연결을 실행기에 넘긴다 (닫으면 다시 연결)");
             this.btnPrac2.UseVisualStyleBackColor = false;
             this.btnPrac2.Click += new System.EventHandler(this.btnPrac2_Click);
-            // 
-            // btnPrac3
-            // 
-            this.btnPrac3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(130)))), ((int)(((byte)(180)))));
-            this.btnPrac3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPrac3.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnPrac3.ForeColor = System.Drawing.Color.White;
-            this.btnPrac3.Location = new System.Drawing.Point(266, 130);
-            this.btnPrac3.Name = "btnPrac3";
-            this.btnPrac3.Size = new System.Drawing.Size(125, 44);
-            this.btnPrac3.TabIndex = 5;
-            this.btnPrac3.Text = "3. 효과 보기";
-            this.tipArmExp.SetToolTip(this.btnPrac3, "보정을 켜고 1과 같은 점을 다시 눌러 오차가 얼마나 줄었는지 본다 (2 다음)");
-            this.btnPrac3.UseVisualStyleBackColor = false;
-            this.btnPrac3.Click += new System.EventHandler(this.btnPrac3_Click);
-            // 
-            // btnPrac4
-            // 
-            this.btnPrac4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(70)))), ((int)(((byte)(160)))), ((int)(((byte)(70)))));
-            this.btnPrac4.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPrac4.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
-            this.btnPrac4.ForeColor = System.Drawing.Color.White;
-            this.btnPrac4.Location = new System.Drawing.Point(395, 130);
-            this.btnPrac4.Name = "btnPrac4";
-            this.btnPrac4.Size = new System.Drawing.Size(129, 44);
-            this.btnPrac4.TabIndex = 6;
-            this.btnPrac4.Text = "4. 적용\r\n(자동 보정)";
-            this.tipArmExp.SetToolTip(this.btnPrac4, "이 보정 모델을 적용한다 — 그 뒤 모든 동작이 자동으로 보정된다 (3 다음, 지금 파일은 백업)");
-            this.btnPrac4.UseVisualStyleBackColor = false;
-            this.btnPrac4.Click += new System.EventHandler(this.btnPrac4_Click);
             // 
             // lblPracStep
             // 
@@ -2317,7 +2307,7 @@
             this.lblPracDef.TabIndex = 12;
             this.lblPracDef.Text = "로봇 정의 확인 전";
             this.lblPracDef.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.tipArmExp.SetToolTip(this.lblPracDef, "측정·실습이 쓰는 로봇 정의 (공구 끝 · 꺾는 손목 · 바닥으로 수직) — 3D 와 맞는지, 수직 눈 확인을 했는지");
+            this.tipArmExp.SetToolTip(this.lblPracDef, "측정·실습이 쓰는 로봇 정의 (공구 끝 · 꺾는 손목 · 바닥으로 수직) — 3D 와 맞는지 (수직 눈 확인은 선택 사항)");
             // 
             // chkPracDefShow
             // 
@@ -2355,7 +2345,7 @@
             this.lnkPracEye.TabStop = true;
             this.lnkPracEye.Text = "눈 확인하기";
             this.lnkPracEye.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.tipArmExp.SetToolTip(this.lnkPracEye, "수직 눈 확인 ('로봇 정의' 페이지의 [수직 눈 확인] 과 같다) — 팔을 바닥 위 옮기는 높이에서 수직 자세로 펼쳐 실물 펜이 바닥에 수직인지 묻고 기록한다\r\n바닥은 누르지 않고 실습 진행은 그대로. [3D만] 이 켜져 있으면 3D 로만 미리 본다");
+            this.tipArmExp.SetToolTip(this.lnkPracEye, "수직 눈 확인 (선택 — '로봇 정의' 페이지의 [수직 눈 확인] 과 같다) — 팔을 바닥 위 옮기는 높이에서 수직 자세로 펼쳐 실물 펜이 바닥에 수직인지 묻고 기록한다\r\n바닥은 누르지 않고 실습 진행은 그대로. [3D만] 이 켜져 있으면 3D 로만 미리 본다");
             this.lnkPracEye.Visible = false;
             this.lnkPracEye.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkPracEye_LinkClicked);
             // 
@@ -2784,6 +2774,7 @@
             this.tabArmDef.Controls.Add(this.lblDefDownSum);
             this.tabArmDef.Controls.Add(this.txtDefDownSum);
             this.tabArmDef.Controls.Add(this.lblDefDownInfo);
+            this.tabArmDef.Controls.Add(this.lblDefDownAuto);
             this.tabArmDef.Controls.Add(this.lblDefShowNote);
             this.tabArmDef.Controls.Add(this.btnDefSave);
             this.tabArmDef.Controls.Add(this.lblDefStatus);
@@ -2791,6 +2782,9 @@
             this.tabArmDef.Controls.Add(this.grpDefAdv);
             this.tabArmDef.Controls.Add(this.lblDefEye);
             this.tabArmDef.Controls.Add(this.btnDefEye);
+            this.tabArmDef.Controls.Add(this.lblDefTilt);
+            this.tabArmDef.Controls.Add(this.chkDefEyeFar);
+            this.tabArmDef.Controls.Add(this.btnDefTiltClear);
             this.tabArmDef.AutoScroll = true;
             this.tabArmDef.BackColor = System.Drawing.SystemColors.Control;
             this.tabArmDef.Location = new System.Drawing.Point(4, 28);
@@ -2915,7 +2909,7 @@
             this.lblDefDown.TabIndex = 10;
             this.lblDefDown.Text = "③ 바닥으로 수직";
             this.lblDefDown.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.tipArmExp.SetToolTip(this.lblDefDown, "공구축(손목 → 공구 끝)이 아래(−Z)를 향할 때의 관절 합. 3D 와 0.5° 안이어야 저장됩니다. 실물이 이 값에서 수직이 아니면 고칠 곳은 이 칸이 아니라 모터 영점입니다");
+            this.tipArmExp.SetToolTip(this.lblDefDown, "공구축(손목 → 공구 끝)이 아래(−Z)를 향할 때의 관절 합 — 보통은 3D FK 로 저절로 잽니다 (자동). 고급 보기의 '직접 정함' 일 때만 이 칸의 값을 쓰며 3D 와 0.5° 안이어야 저장됩니다.\r\n실물 펜이 수직인지는 [수직 눈 확인] 에서 봅니다 (베이스 가까운 자리, 엔코더로 수직 유지, 손목 미세 조정)");
             // 
             // lblDefDownSum
             // 
@@ -2925,7 +2919,8 @@
             this.lblDefDownSum.TabIndex = 11;
             this.lblDefDownSum.Text = "관절 합 12+13+14 =";
             this.lblDefDownSum.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.tipArmExp.SetToolTip(this.lblDefDownSum, "공구축(손목 → 공구 끝)이 아래(−Z)를 향할 때의 관절 합. 3D 와 0.5° 안이어야 저장됩니다. 실물이 이 값에서 수직이 아니면 고칠 곳은 이 칸이 아니라 모터 영점입니다");
+            this.lblDefDownSum.Visible = false;
+            this.tipArmExp.SetToolTip(this.lblDefDownSum, "공구축(손목 → 공구 끝)이 아래(−Z)를 향할 때의 관절 합 — 보통은 3D FK 로 저절로 잽니다 (자동). 고급 보기의 '직접 정함' 일 때만 이 칸의 값을 쓰며 3D 와 0.5° 안이어야 저장됩니다.\r\n실물 펜이 수직인지는 [수직 눈 확인] 에서 봅니다 (베이스 가까운 자리, 엔코더로 수직 유지, 손목 미세 조정)");
             // 
             // txtDefDownSum
             // 
@@ -2935,7 +2930,8 @@
             this.txtDefDownSum.TabIndex = 12;
             this.txtDefDownSum.Text = "90";
             this.txtDefDownSum.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
-            this.tipArmExp.SetToolTip(this.txtDefDownSum, "공구축(손목 → 공구 끝)이 아래(−Z)를 향할 때의 관절 합. 3D 와 0.5° 안이어야 저장됩니다. 실물이 이 값에서 수직이 아니면 고칠 곳은 이 칸이 아니라 모터 영점입니다");
+            this.txtDefDownSum.Visible = false;
+            this.tipArmExp.SetToolTip(this.txtDefDownSum, "공구축(손목 → 공구 끝)이 아래(−Z)를 향할 때의 관절 합 — 보통은 3D FK 로 저절로 잽니다 (자동). 고급 보기의 '직접 정함' 일 때만 이 칸의 값을 쓰며 3D 와 0.5° 안이어야 저장됩니다.\r\n실물 펜이 수직인지는 [수직 눈 확인] 에서 봅니다 (베이스 가까운 자리, 엔코더로 수직 유지, 손목 미세 조정)");
             this.txtDefDownSum.TextChanged += new System.EventHandler(this.txtDefDownSum_TextChanged);
             // 
             // lblDefDownInfo
@@ -2946,6 +2942,18 @@
             this.lblDefDownInfo.TabIndex = 13;
             this.lblDefDownInfo.Text = "°";
             this.lblDefDownInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.lblDefDownInfo.Visible = false;
+            //
+            // lblDefDownAuto
+            //
+            this.lblDefDownAuto.AutoEllipsis = true;
+            this.lblDefDownAuto.Location = new System.Drawing.Point(120, 149);
+            this.lblDefDownAuto.Name = "lblDefDownAuto";
+            this.lblDefDownAuto.Size = new System.Drawing.Size(404, 20);
+            this.lblDefDownAuto.TabIndex = 13;
+            this.lblDefDownAuto.Text = "관절 합 12+13+14 = 90.0° (3D FK 자동)";
+            this.lblDefDownAuto.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.tipArmExp.SetToolTip(this.lblDefDownAuto, "공구축(손목 원점 → 공구 끝)이 아래(−Z)를 향할 때의 관절 합 — 3D FK 로 저절로 잽니다 (입력 없음). 직접 정하려면 고급 보기의 '직접 정함'");
             // 
             // lblDefShowNote
             // 
@@ -3016,9 +3024,46 @@
             this.btnDefEye.Size = new System.Drawing.Size(134, 24);
             this.btnDefEye.TabIndex = 20;
             this.btnDefEye.Text = "수직 눈 확인";
-            this.tipArmExp.SetToolTip(this.btnDefEye, "저장된 정의로 팔을 바닥 위 옮기는 높이(가운데 점 위)에서 '바닥으로 수직' 자세로 펼쳐 실물 펜이 바닥에 수직인지 묻는다 — [예] 면 기록\r\n바닥은 누르지 않고 실습 진행은 그대로. 실물 ③ 측정·⑤ 닿기 시험·실습 2·3단계 전에 이 로봇·정의·모터 영점으로 한 번\r\n연결이 없으면 3D 로만 미리 본다 (기록하지 않음)");
+            this.tipArmExp.SetToolTip(this.btnDefEye, "저장된 정의로 팔을 베이스 가까운 자리(반경 130) 위 옮기는 높이에서 '바닥으로 수직' 자세로 펼치고, 엔코더로 공구를 붙잡은 뒤 실물 펜이 바닥에 수직인지 묻는다 — [예] 면 기록\r\n[아니오] 면 손목 미세 조정 (±0.1·0.5°) → [수직임] 이면 그 기울기를 '공구 기울기 보정' 으로 배워 처짐 보정 모델에 넣을지 묻는다 (모터 영점은 바꾸지 않음)\r\n'먼 자리도 재기' 를 켜면 반경 250 에서도 같은 일 — 두 자리로 기울기가 자세에 따라 바뀌는지 맞춘다\r\n바닥은 누르지 않고 실습 진행은 그대로. 선택 사항 — 실습·③ 측정·⑤ 닿기 시험은 이 확인 없이 한다\r\n연결이 없으면 3D 로만 미리 본다 (기록·적용하지 않음)");
             this.btnDefEye.UseVisualStyleBackColor = false;
             this.btnDefEye.Click += new System.EventHandler(this.btnDefEye_Click);
+            //
+            // lblDefTilt
+            //
+            this.lblDefTilt.AutoEllipsis = true;
+            this.lblDefTilt.Font = new System.Drawing.Font("맑은 고딕", 8.5F);
+            this.lblDefTilt.Location = new System.Drawing.Point(8, 286);
+            this.lblDefTilt.Name = "lblDefTilt";
+            this.lblDefTilt.Size = new System.Drawing.Size(234, 22);
+            this.lblDefTilt.TabIndex = 21;
+            this.lblDefTilt.Text = "";
+            this.lblDefTilt.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            //
+            // chkDefEyeFar
+            //
+            this.chkDefEyeFar.Font = new System.Drawing.Font("맑은 고딕", 8.5F);
+            this.chkDefEyeFar.Location = new System.Drawing.Point(246, 286);
+            this.chkDefEyeFar.Name = "chkDefEyeFar";
+            this.chkDefEyeFar.Size = new System.Drawing.Size(140, 22);
+            this.chkDefEyeFar.TabIndex = 22;
+            this.chkDefEyeFar.Text = "먼 자리도 재기 (r250)";
+            this.tipArmExp.SetToolTip(this.chkDefEyeFar, "수직 눈 확인을 베이스 가까운 자리(반경 130) 뒤 먼 자리(반경 250, 같은 높이 규칙)에서도 한다\r\n두 자리의 공구 기울기 차가 1° 안이면 일정한 기울기 (두 점 평균), 넘으면 자세에 따라 바뀌는 항(b12)까지 맞춘다");
+            this.chkDefEyeFar.UseVisualStyleBackColor = true;
+            //
+            // btnDefTiltClear
+            //
+            this.btnDefTiltClear.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(90)))), ((int)(((byte)(90)))), ((int)(((byte)(90)))));
+            this.btnDefTiltClear.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDefTiltClear.Font = new System.Drawing.Font("맑은 고딕", 9F, System.Drawing.FontStyle.Bold);
+            this.btnDefTiltClear.ForeColor = System.Drawing.Color.White;
+            this.btnDefTiltClear.Location = new System.Drawing.Point(390, 285);
+            this.btnDefTiltClear.Name = "btnDefTiltClear";
+            this.btnDefTiltClear.Size = new System.Drawing.Size(134, 24);
+            this.btnDefTiltClear.TabIndex = 23;
+            this.btnDefTiltClear.Text = "기울기 보정 지우기";
+            this.tipArmExp.SetToolTip(this.btnDefTiltClear, "적용 중 처짐 보정 모델에서 손목 공구 기울기 보정을 지운다 (적용 중 파일은 sagcomp_backup 에 백업, 1초에 걸쳐 빠짐)\r\n모터 영점은 건드리지 않는다. 지운 뒤 수직 눈 확인 기록은 '안 함' 으로 돌아간다 (선택 사항)");
+            this.btnDefTiltClear.UseVisualStyleBackColor = false;
+            this.btnDefTiltClear.Click += new System.EventHandler(this.btnDefTiltClear_Click);
             // 
             // grpDefAdv
             // 
@@ -3032,13 +3077,14 @@
             this.grpDefAdv.Controls.Add(this.txtDefHold);
             this.grpDefAdv.Controls.Add(this.lblDefTcpLen);
             this.grpDefAdv.Controls.Add(this.txtDefTcpLen);
+            this.grpDefAdv.Controls.Add(this.chkDefDownManual);
             this.grpDefAdv.Controls.Add(this.lblDefFixed);
-            this.grpDefAdv.Location = new System.Drawing.Point(8, 282);
+            this.grpDefAdv.Location = new System.Drawing.Point(8, 312);
             this.grpDefAdv.Name = "grpDefAdv";
             this.grpDefAdv.Size = new System.Drawing.Size(516, 180);
             this.grpDefAdv.TabIndex = 18;
             this.grpDefAdv.TabStop = false;
-            this.grpDefAdv.Text = "고급 — 관절 번호 · 이름 · 공구 끝 거리";
+            this.grpDefAdv.Text = "고급 — 관절 번호 · 이름 · 공구 끝 거리 · 수직 직접 정함";
             this.grpDefAdv.Visible = false;
             // 
             // lblDefName
@@ -3135,6 +3181,17 @@
             this.txtDefTcpLen.Text = "103.2";
             this.tipArmExp.SetToolTip(this.txtDefTcpLen, "손목 원점 → 공구 끝 기대 거리 (mm, 10~500) — 3D 와 0.5mm 안이어야. 비우면 확인 안 함");
             this.txtDefTcpLen.TextChanged += new System.EventHandler(this.txtDefTcpLen_TextChanged);
+            //
+            // chkDefDownManual
+            //
+            this.chkDefDownManual.Location = new System.Drawing.Point(262, 83);
+            this.chkDefDownManual.Name = "chkDefDownManual";
+            this.chkDefDownManual.Size = new System.Drawing.Size(244, 22);
+            this.chkDefDownManual.TabIndex = 11;
+            this.chkDefDownManual.Text = "③ 수직 관절 합 직접 정함";
+            this.tipArmExp.SetToolTip(this.chkDefDownManual, "끄면(보통) '바닥으로 수직' 관절 합을 3D FK 로 저절로 잽니다 (sagarm.txt downsum=auto).\r\n켜면 ③ 칸의 숫자를 씁니다 (3D 와 0.5° 안이어야 저장 — 예전 파일의 downsum=90 처럼)");
+            this.chkDefDownManual.UseVisualStyleBackColor = true;
+            this.chkDefDownManual.CheckedChanged += new System.EventHandler(this.chkDefDownManual_CheckedChanged);
             // 
             // lblDefFixed
             // 
@@ -3644,6 +3701,7 @@
             this.grpArmTwin.Controls.Add(this.lblArmTwinSrc);
             this.grpArmTwin.Controls.Add(this.cmbArmTwinSrc);
             this.grpArmTwin.Controls.Add(this.lblArmTwin);
+            this.grpArmTwin.Controls.Add(this.lblArmTwinTool);
             this.grpArmTwin.Location = new System.Drawing.Point(3, 561);
             this.grpArmTwin.Name = "grpArmTwin";
             this.grpArmTwin.Size = new System.Drawing.Size(515, 128);
@@ -3681,7 +3739,20 @@
             this.lblArmTwin.TabIndex = 5;
             this.lblArmTwin.Text = "";
             this.lblArmTwin.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            // 
+            //
+            // lblArmTwinTool
+            //
+            this.lblArmTwinTool.AutoEllipsis = true;
+            this.lblArmTwinTool.Font = new System.Drawing.Font("맑은 고딕", 8.5F, System.Drawing.FontStyle.Bold);
+            this.lblArmTwinTool.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(200)))), ((int)(((byte)(95)))), ((int)(((byte)(0)))));
+            this.lblArmTwinTool.Location = new System.Drawing.Point(256, 58);
+            this.lblArmTwinTool.Name = "lblArmTwinTool";
+            this.lblArmTwinTool.Size = new System.Drawing.Size(254, 22);
+            this.lblArmTwinTool.TabIndex = 6;
+            this.lblArmTwinTool.Text = "";
+            this.lblArmTwinTool.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            this.tipArmExp.SetToolTip(this.lblArmTwinTool, "쌍둥이(실물이 있을 자세)를 공구 끝까지 FK 한 값 — 공구 축(손목 원점 → 끝)이 바닥과 이루는 각 (90° = 수직)과 3D 끝과의 거리\r\n처짐 보정을 켜면 예측 보정이 쌍둥이 공구를 3D 의 공구 각으로, 끝을 3D 끝으로 맞춘다 (전환 1초 동안은 예외)");
+            //
             // btnArmStop
             // 
             this.btnArmStop.BackColor = System.Drawing.Color.Salmon;
@@ -4668,7 +4739,9 @@
             "13: XYZ Desktop Gantry",
             "14: Linear Leadscrew",
             "15: Delta Robot (Parallel)",
-            "16: Delta Biped (Walking)"});
+            "16: Delta Biped (Walking)",
+            "17: Humanoid (sap_mini)",
+            "18: Humanoid (MAX-E1)"});
             this.cmbExample.Location = new System.Drawing.Point(769, 616);
             this.cmbExample.Margin = new System.Windows.Forms.Padding(4);
             this.cmbExample.Name = "cmbExample";
@@ -5436,6 +5509,7 @@
         private System.Windows.Forms.TextBox txtArmBaud;
         private System.Windows.Forms.Button btnArmConnect;
         private System.Windows.Forms.Button btnArmTorque;
+        private System.Windows.Forms.Button btnArmReboot;
         private System.Windows.Forms.Label lblArmState;
         private System.Windows.Forms.TabControl tabArmInner;
         private System.Windows.Forms.TabPage tabArmPrac;
@@ -5444,8 +5518,6 @@
         private System.Windows.Forms.CheckBox chkPracDry;
         private System.Windows.Forms.Button btnPrac1;
         private System.Windows.Forms.Button btnPrac2;
-        private System.Windows.Forms.Button btnPrac3;
-        private System.Windows.Forms.Button btnPrac4;
         private System.Windows.Forms.Label lblPracStep;
         private System.Windows.Forms.PictureBox picPracChart;
         private System.Windows.Forms.Label lblPracResult;
@@ -5505,12 +5577,16 @@
         private System.Windows.Forms.Label lblDefDownSum;
         private System.Windows.Forms.TextBox txtDefDownSum;
         private System.Windows.Forms.Label lblDefDownInfo;
+        private System.Windows.Forms.Label lblDefDownAuto;
         private System.Windows.Forms.Label lblDefShowNote;
         private System.Windows.Forms.Button btnDefSave;
         private System.Windows.Forms.Label lblDefStatus;
         private System.Windows.Forms.CheckBox chkDefAdv;
         private System.Windows.Forms.Label lblDefEye;
         private System.Windows.Forms.Button btnDefEye;
+        private System.Windows.Forms.Label lblDefTilt;
+        private System.Windows.Forms.CheckBox chkDefEyeFar;
+        private System.Windows.Forms.Button btnDefTiltClear;
         private System.Windows.Forms.GroupBox grpDefAdv;
         private System.Windows.Forms.Label lblDefName;
         private System.Windows.Forms.TextBox txtDefName;
@@ -5523,6 +5599,7 @@
         private System.Windows.Forms.Label lblDefTcpLen;
         private System.Windows.Forms.TextBox txtDefTcpLen;
         private System.Windows.Forms.Label lblDefFixed;
+        private System.Windows.Forms.CheckBox chkDefDownManual;
         private System.Windows.Forms.TabPage tabArmExp;
         private System.Windows.Forms.GroupBox grpArmPlan;
         private System.Windows.Forms.Button btnArmPlanMake;
@@ -5568,6 +5645,7 @@
         private System.Windows.Forms.Label lblArmTwinSrc;
         private System.Windows.Forms.ComboBox cmbArmTwinSrc;
         private System.Windows.Forms.Label lblArmTwin;
+        private System.Windows.Forms.Label lblArmTwinTool;
         private System.Windows.Forms.Button btnArmStop;
         private System.Windows.Forms.Button btnArmOpenDir;
         private System.Windows.Forms.Label lblArmBusy;

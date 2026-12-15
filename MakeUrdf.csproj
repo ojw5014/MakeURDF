@@ -111,6 +111,10 @@
       <DependentUpon>Main.cs</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Main.PhysTable.cs">
+      <DependentUpon>Main.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Main.Sim2RealExtra.cs">
       <DependentUpon>Main.cs</DependentUpon>
       <SubType>Form</SubType>
@@ -140,6 +144,10 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Main.ArmDef.cs">
+      <DependentUpon>Main.cs</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Main.ArmRunner.cs">
       <DependentUpon>Main.cs</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
@@ -213,9 +221,14 @@
   <!-- 개발 환경 Release 빌드 시 동봉 lib\OpenJigWare.dll 을 방금 빌드된 DLL 로 자동 동기화.
        (클론 환경에는 ..\OpenJigWare 가 없어 그대로 건너뜀 — lib 의 커밋본으로 빌드)
        이 동기화 덕에 신규 DLL API 를 쓰는 소스가 커밋돼도 lib 이 뒤처져 클론 빌드가
-       깨지는 사고를 막는다. -->
+       깨지는 사고를 막는다.
+       lib 폴더는 저장소에 없을 수 있다 (새로 받은 작업 사본) — 없으면 먼저 만든다 (없는 폴더로 복사하면 빌드가 실패한다).
+       위의 Tao 참조 (lib\Tao*.dll) 도 lib 에 없으면 DLL 프로젝트 폴더 (..\OpenJigWare — 저장소에 있음) 에서 채운다. 빌드 전 이벤트는 참조를 찾기 전에 돌므로
+       같은 빌드에서 찾는다 (예전에는 bin\Release 에 남은 사본으로만 찾아, 새로 받은 작업 사본에서는 SimpleOpenGlControl 참조 오류로 빌드가 실패했다). -->
   <PropertyGroup>
-    <PreBuildEvent>if exist "$(ProjectDir)..\OpenJigWare\bin\Release\OpenJigWare.dll" copy /Y "$(ProjectDir)..\OpenJigWare\bin\Release\OpenJigWare.dll" "$(ProjectDir)lib\OpenJigWare.dll"</PreBuildEvent>
+    <PreBuildEvent>if not exist "$(ProjectDir)lib" mkdir "$(ProjectDir)lib"
+if exist "$(ProjectDir)..\OpenJigWare\bin\Release\OpenJigWare.dll" copy /Y "$(ProjectDir)..\OpenJigWare\bin\Release\OpenJigWare.dll" "$(ProjectDir)lib\OpenJigWare.dll"
+for %%f in (Tao.FreeGlut Tao.Ode Tao.OpenGl Tao.Platform.Windows) do if not exist "$(ProjectDir)lib\%%f.dll" if exist "$(ProjectDir)..\OpenJigWare\%%f.dll" copy /Y "$(ProjectDir)..\OpenJigWare\%%f.dll" "$(ProjectDir)lib\%%f.dll"</PreBuildEvent>
   </PropertyGroup>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
        Other similar extension points exist, see Microsoft.Common.targets.
