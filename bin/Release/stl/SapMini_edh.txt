@@ -1,25 +1,25 @@
-// SapMini(sap_mini) 설계 v17 - MakeUrdf EDH 예제. 시뮬레이션 모델: https://github.com/ojw5014/SapMini
+// SapMini(sap_mini) 설계 v23 - MakeUrdf EDH 예제. 시뮬레이션 모델: https://github.com/ojw5014/SapMini
 // 좌표: X 앞, Y 왼쪽, Z 위, mm. 원점 = 두 발 사이 바닥(Z=0). 0자세 = 선 자세, 팔꿈치는 아래로 편 상태
-// STL: stl\s1v17_*.stl 을 MakeUrdf bin\Release\stl 에 복사. 모든 STL 은 조립 좌표(월드) 그대로다
+// STL: stl\s1v23_*.stl 을 MakeUrdf bin\Release\stl 에 복사. 모든 STL 은 조립 좌표(월드) 그대로다
 // 각 링크의 @ 줄 x,y,z = 그 링크 관절 위치의 음수. 회전은 모두 0
 // 모터 축 번호 = DYNAMIXEL ID (임시 배정). 관절 + 방향 = S1 기구 계약(축 기준 오른손 법칙)
 // ---- 관절별 서보 기종 (+ 서보 몸체 STL 질량 23 g 고정) ----
-$servo, T1, XC330-T181, s1v17_r_shoulder_pitch_servo.stl   // R_shoulder_pitch
-$servo, T2, XC330-T181, s1v17_l_shoulder_pitch_servo.stl   // L_shoulder_pitch
-$servo, T3, XC330-T181, s1v17_r_shoulder_roll_servo.stl   // R_shoulder_roll
-$servo, T4, XC330-T181, s1v17_l_shoulder_roll_servo.stl   // L_shoulder_roll
-$servo, T5, XC330-T181, s1v17_r_elbow_servo.stl   // R_elbow
-$servo, T6, XC330-T181, s1v17_l_elbow_servo.stl   // L_elbow
-$servo, T7, XC330-T288, s1v17_r_hip_yaw_servo.stl   // R_hip_yaw
-$servo, T8, XC330-T288, s1v17_l_hip_yaw_servo.stl   // L_hip_yaw
-$servo, T9, XC330-T288, s1v17_r_hip_roll_servo.stl   // R_hip_roll
-$servo, T10, XC330-T288, s1v17_l_hip_roll_servo.stl   // L_hip_roll
-$servo, T11, XC330-T288, s1v17_r_hip_pitch_servo.stl   // R_hip_pitch
-$servo, T12, XC330-T288, s1v17_l_hip_pitch_servo.stl   // L_hip_pitch
-$servo, T13, XC330-T288, s1v17_r_knee_servo.stl   // R_knee
-$servo, T14, XC330-T288, s1v17_l_knee_servo.stl   // L_knee
-$servo, T15, XC330-T288, s1v17_r_ankle_servo.stl   // R_ankle_pitch
-$servo, T16, XC330-T288, s1v17_l_ankle_servo.stl   // L_ankle_pitch
+$servo, T1, XC330-T181, s1v23_r_shoulder_pitch_servo.stl   // R_shoulder_pitch
+$servo, T2, XC330-T181, s1v23_l_shoulder_pitch_servo.stl   // L_shoulder_pitch
+$servo, T3, XC330-T181, s1v23_r_shoulder_roll_servo.stl   // R_shoulder_roll
+$servo, T4, XC330-T181, s1v23_l_shoulder_roll_servo.stl   // L_shoulder_roll
+$servo, T5, XC330-T181, s1v23_r_elbow_servo.stl   // R_elbow
+$servo, T6, XC330-T181, s1v23_l_elbow_servo.stl   // L_elbow
+$servo, T7, XC330-T288, s1v23_r_hip_yaw_servo.stl   // R_hip_yaw
+$servo, T8, XC330-T288, s1v23_l_hip_yaw_servo.stl   // L_hip_yaw
+$servo, T9, XC330-T288, s1v23_r_hip_roll_servo.stl   // R_hip_roll
+$servo, T10, XC330-T288, s1v23_l_hip_roll_servo.stl   // L_hip_roll
+$servo, T11, XC330-T288, s1v23_r_hip_pitch_servo.stl   // R_hip_pitch
+$servo, T12, XC330-T288, s1v23_l_hip_pitch_servo.stl   // L_hip_pitch
+$servo, T13, XC330-T288, s1v23_r_knee_servo.stl   // R_knee
+$servo, T14, XC330-T288, s1v23_l_knee_servo.stl   // L_knee
+$servo, T15, XC330-T288, s1v23_r_ankle_servo.stl   // R_ankle_pitch
+$servo, T16, XC330-T288, s1v23_l_ankle_servo.stl   // L_ankle_pitch
 // ---- 관절 가동범위 (URDF 기준, 도) - S1 계약값. 무릎 = v5 깊은 무릎, 팔꿈치 = 아래로 편 자세가 0 ----
 $jointrange, T1, -180, 90   // R_shoulder_pitch
 $jointrange, T2, -180, 90   // L_shoulder_pitch
@@ -38,102 +38,104 @@ $jointrange, T14, 0, 162   // L_knee
 $jointrange, T15, -45, 45   // R_ankle_pitch
 $jointrange, T16, -45, 45   // L_ankle_pitch
 // ---- 질량 보정: 부품 질량 = 1.05 g/cm3 x STL 부피 + extramass (PLA 1.24, TPU 1.21 꽉 찬 출력, 전장품 카탈로그·추정) ----
-$extramass, s1v17_l_foot.stl, 5.55   // L_foot PLA 22.8 g
-$extramass, s1v17_l_sole_heel.stl, 0.561   // L_foot TPU 4.2 g
-$extramass, s1v17_l_sole_toe.stl, 0.856   // L_foot TPU 6.5 g
-$extramass, s1v17_l_forearm.stl, 3.48   // L_forearm PLA 14.8 g
-$extramass, s1v17_l_hand.stl, 1.072   // L_forearm PLA 7.0 g
-$extramass, s1v17_l_hip_l_reinf.stl, 4.094   // L_hip_roll_link PLA 10.1 g
-$extramass, s1v17_l_hip_roll_bearing.stl, 3.249   // L_hip_yaw_link HW 4.0 g
-$extramass, s1v17_l_hip_yaw_link.stl, 3.883   // L_hip_yaw_link PLA 8.8 g
-$extramass, s1v17_l_shin.stl, 5.185   // L_shin PLA 14.9 g
-$extramass, s1v17_l_shoulder_bracket.stl, 3.107   // L_shoulder_pitch_link PLA 9.2 g
-$extramass, s1v17_l_hip_pitch_bearing.stl, 3.249   // L_thigh HW 4.0 g
-$extramass, s1v17_l_thigh.stl, 8.098   // L_thigh PLA 30.7 g
-$extramass, s1v17_l_upper_arm.stl, 3.816   // L_upper_arm PLA 11.4 g
-$extramass, s1v17_r_foot.stl, 5.55   // R_foot PLA 22.8 g
-$extramass, s1v17_r_sole_heel.stl, 0.561   // R_foot TPU 4.2 g
-$extramass, s1v17_r_sole_toe.stl, 0.856   // R_foot TPU 6.5 g
-$extramass, s1v17_r_forearm.stl, 3.48   // R_forearm PLA 14.8 g
-$extramass, s1v17_r_hand.stl, 1.072   // R_forearm PLA 7.0 g
-$extramass, s1v17_r_hip_l_reinf.stl, 4.094   // R_hip_roll_link PLA 10.1 g
-$extramass, s1v17_r_hip_roll_bearing.stl, 3.249   // R_hip_yaw_link HW 4.0 g
-$extramass, s1v17_r_hip_yaw_link.stl, 3.883   // R_hip_yaw_link PLA 8.8 g
-$extramass, s1v17_r_shin.stl, 5.185   // R_shin PLA 14.9 g
-$extramass, s1v17_r_shoulder_bracket.stl, 3.107   // R_shoulder_pitch_link PLA 9.2 g
-$extramass, s1v17_r_hip_pitch_bearing.stl, 3.249   // R_thigh HW 4.0 g
-$extramass, s1v17_r_thigh.stl, 8.098   // R_thigh PLA 30.7 g
-$extramass, s1v17_r_upper_arm.stl, 3.816   // R_upper_arm PLA 11.4 g
-$extramass, s1v17_battery_lb020.stl, 41.019   // base_link HW 102.0 g
-$extramass, s1v17_buck_display_photo.stl, 10.306   // base_link HW 23.0 g
-$extramass, s1v17_buck_pd_usb_photo.stl, 7.957   // base_link HW_est 19.0 g
-$extramass, s1v17_buck_terminal_photo.stl, 1.052   // base_link HW_est 4.0 g
-$extramass, s1v17_cam_rpi_cm3.stl, 2.542   // base_link HW 4.0 g
-$extramass, s1v17_hub_3p_jst_a.stl, 0.573   // base_link HW_est 4.0 g
-$extramass, s1v17_hub_3p_jst_b.stl, 0.573   // base_link HW_est 4.0 g
-$extramass, s1v17_imu_photo.stl, 1.411   // base_link HW_est 2.0 g
-$extramass, s1v17_l_hip_yaw_bearing.stl, 3.249   // base_link HW 4.0 g
-$extramass, s1v17_l_shoulder_bearing.stl, 3.249   // base_link HW 4.0 g
-$extramass, s1v17_radxa_zero_class.stl, 5.353   // base_link HW_est 12.0 g
-$extramass, s1v17_r_hip_yaw_bearing.stl, 3.249   // base_link HW 4.0 g
-$extramass, s1v17_r_shoulder_bearing.stl, 3.249   // base_link HW 4.0 g
-$extramass, s1v17_u2d2.stl, -4.517   // base_link HW 9.0 g
-$extramass, s1v17_battery_hatch.stl, 1.192   // base_link PLA 7.8 g
-$extramass, s1v17_head_cam.stl, 2.771   // base_link PLA 18.1 g
-$extramass, s1v17_head_hat.stl, 1.704   // base_link PLA 11.1 g
-$extramass, s1v17_pelvis_base.stl, 3.786   // base_link PLA 24.7 g
-$extramass, s1v17_pelvis_lid.stl, 2.367   // base_link PLA 15.4 g
-$extramass, s1v17_rear_carrier.stl, 2.769   // base_link PLA 18.1 g
-$extramass, s1v17_rear_power_cover.stl, 5.539   // base_link PLA 36.1 g
-$extramass, s1v17_slim_front_cover.stl, 3.837   // base_link PLA 25.0 g
-$extramass, s1v17_torso_back.stl, 1.925   // base_link PLA 12.6 g
-$extramass, s1v17_torso_frame_radxa.stl, 43.456   // base_link PLA 111.1 g
+$extramass, s1v23_l_foot.stl, 5.55   // L_foot PLA 22.8 g
+$extramass, s1v23_l_sole_heel.stl, 0.561   // L_foot TPU 4.2 g
+$extramass, s1v23_l_sole_toe.stl, 0.856   // L_foot TPU 6.5 g
+$extramass, s1v23_l_forearm.stl, 3.48   // L_forearm PLA 14.8 g
+$extramass, s1v23_l_hand.stl, 1.238   // L_forearm PLA 8.1 g
+$extramass, s1v23_l_hip_l_reinf.stl, 4.094   // L_hip_roll_link PLA 10.1 g
+$extramass, s1v23_l_hip_roll_bearing.stl, 3.249   // L_hip_yaw_link HW 4.0 g
+$extramass, s1v23_l_hip_yaw_link.stl, 3.883   // L_hip_yaw_link PLA 8.8 g
+$extramass, s1v23_l_shin.stl, 5.185   // L_shin PLA 14.9 g
+$extramass, s1v23_l_shoulder_bracket.stl, 3.107   // L_shoulder_pitch_link PLA 9.2 g
+$extramass, s1v23_l_hip_pitch_bearing.stl, 3.249   // L_thigh HW 4.0 g
+$extramass, s1v23_l_thigh.stl, 8.098   // L_thigh PLA 30.7 g
+$extramass, s1v23_l_upper_arm.stl, 3.816   // L_upper_arm PLA 11.4 g
+$extramass, s1v23_r_foot.stl, 5.55   // R_foot PLA 22.8 g
+$extramass, s1v23_r_sole_heel.stl, 0.561   // R_foot TPU 4.2 g
+$extramass, s1v23_r_sole_toe.stl, 0.856   // R_foot TPU 6.5 g
+$extramass, s1v23_r_forearm.stl, 3.48   // R_forearm PLA 14.8 g
+$extramass, s1v23_r_hand.stl, 1.238   // R_forearm PLA 8.1 g
+$extramass, s1v23_r_hip_l_reinf.stl, 4.094   // R_hip_roll_link PLA 10.1 g
+$extramass, s1v23_r_hip_roll_bearing.stl, 3.249   // R_hip_yaw_link HW 4.0 g
+$extramass, s1v23_r_hip_yaw_link.stl, 3.883   // R_hip_yaw_link PLA 8.8 g
+$extramass, s1v23_r_shin.stl, 5.185   // R_shin PLA 14.9 g
+$extramass, s1v23_r_shoulder_bracket.stl, 3.107   // R_shoulder_pitch_link PLA 9.2 g
+$extramass, s1v23_r_hip_pitch_bearing.stl, 3.249   // R_thigh HW 4.0 g
+$extramass, s1v23_r_thigh.stl, 8.098   // R_thigh PLA 30.7 g
+$extramass, s1v23_r_upper_arm.stl, 3.816   // R_upper_arm PLA 11.4 g
+$extramass, s1v23_battery_lb020.stl, 41.019   // base_link HW 102.0 g
+$extramass, s1v23_buck_display_photo.stl, 10.306   // base_link HW 23.0 g
+$extramass, s1v23_buck_pd_usb_photo.stl, 7.957   // base_link HW_est 19.0 g
+$extramass, s1v23_buck_terminal_photo.stl, 1.052   // base_link HW_est 4.0 g
+$extramass, s1v23_cam_rpi_cm3.stl, 2.542   // base_link HW 4.0 g
+$extramass, s1v23_hub_3p_jst_a.stl, 0.573   // base_link HW_est 4.0 g
+$extramass, s1v23_hub_3p_jst_b.stl, 0.573   // base_link HW_est 4.0 g
+$extramass, s1v23_imu_photo.stl, 1.411   // base_link HW_est 2.0 g
+$extramass, s1v23_l_hip_yaw_bearing.stl, 3.249   // base_link HW 4.0 g
+$extramass, s1v23_l_shoulder_bearing.stl, 3.249   // base_link HW 4.0 g
+$extramass, s1v23_radxa_zero_class.stl, 5.353   // base_link HW_est 12.0 g
+$extramass, s1v23_rocker_switch.stl, -0.39   // base_link HW_est 5.0 g
+$extramass, s1v23_r_hip_yaw_bearing.stl, 3.249   // base_link HW 4.0 g
+$extramass, s1v23_r_shoulder_bearing.stl, 3.249   // base_link HW 4.0 g
+$extramass, s1v23_u2d2.stl, -4.517   // base_link HW 9.0 g
+$extramass, s1v23_battery_hatch.stl, 1.192   // base_link PLA 7.8 g
+$extramass, s1v23_head_cam.stl, 2.771   // base_link PLA 18.1 g
+$extramass, s1v23_head_hat.stl, 1.704   // base_link PLA 11.1 g
+$extramass, s1v23_pelvis_base.stl, 3.786   // base_link PLA 24.7 g
+$extramass, s1v23_pelvis_lid.stl, 2.367   // base_link PLA 15.4 g
+$extramass, s1v23_rear_carrier.stl, 2.793   // base_link PLA 18.2 g
+$extramass, s1v23_rear_power_cover.stl, 5.02   // base_link PLA 32.8 g
+$extramass, s1v23_slim_front_cover.stl, 3.837   // base_link PLA 25.0 g
+$extramass, s1v23_torso_back.stl, 1.925   // base_link PLA 12.6 g
+$extramass, s1v23_torso_frame_radxa.stl, 42.88   // base_link PLA 107.4 g
 
 // ===== 체인 0: 오른팔 (IK 0) =====
 [0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인
 // -- base_link (몸통, 골반, 머리, 전장품) --
-@[s1v17_battery_lb020.stl,-13935445,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_buck_display_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_buck_pd_usb_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_buck_terminal_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_cam_rpi_cm3.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_hub_3p_jst_a.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_hub_3p_jst_b.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_imu_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_l_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_l_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_l_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_l_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_radxa_zero_class.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_r_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_r_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_r_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_r_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_u2d2.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_battery_hatch.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_compact_buck_edge_clip.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_head_cam.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_head_hat.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_imu_slot_adapter.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_led_window.stl,-13379106,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_pd_clip_left.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_pd_clip_right.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_pelvis_base.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_pelvis_lid.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_power_button.stl,-3663586,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_rear_carrier.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_rear_power_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_slim_front_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_torso_back.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
-@[s1v17_torso_frame_radxa.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_battery_lb020.stl,-13935445,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_buck_display_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_buck_pd_usb_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_buck_terminal_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_cam_rpi_cm3.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_hub_3p_jst_a.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_hub_3p_jst_b.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_imu_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_l_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_l_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_l_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_l_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_radxa_zero_class.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_rocker_switch.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_r_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_r_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_r_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_r_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_u2d2.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_battery_hatch.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_compact_buck_edge_clip.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_head_cam.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_head_hat.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_imu_slot_adapter.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_led_window.stl,-13379106,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_pd_clip_left.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_pd_clip_right.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_pelvis_base.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_pelvis_lid.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_power_button.stl,-3663586,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_rear_carrier.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_rear_power_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_slim_front_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_torso_back.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v23_torso_frame_radxa.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
 // -- R_shoulder_pitch : ID 1, XC330-T181, 축 +Y, -180~90도 --
 [43.1,283.4,-90,0],[-1,0,0]
 [0,0,90,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[1,0,0]   // R_shoulder_pitch
 [0,0,0,90],[-1,0,0]
-@[s1v17_r_shoulder_bracket.stl,-1644566,1.0],[1,1],[0,43.1,-283.4],[0,0,0]
-@[s1v17_r_shoulder_roll_servo.stl,-13947599,1.0],[1,1],[0,43.1,-283.4],[0,0,0]
+@[s1v23_r_shoulder_bracket.stl,-1644566,1.0],[1,1],[0,43.1,-283.4],[0,0,0]
+@[s1v23_r_shoulder_roll_servo.stl,-13947599,1.0],[1,1],[0,43.1,-283.4],[0,0,0]
 // -- R_shoulder_roll : ID 3, XC330-T181, 축 -X, 0~100도 --
 [12,-12,-90,0],[-1,0,0]
 [0,0,90,0],[-1,0,0]
@@ -141,18 +143,18 @@ $extramass, s1v17_torso_frame_radxa.stl, 43.456   // base_link PLA 111.1 g
 [0,0,0,0],[3,0,0]   // R_shoulder_roll
 [0,0,0,-90],[-1,0,0]
 [0,0,90,0],[-1,0,0]
-@[s1v17_r_elbow_servo.stl,-13947599,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
-@[s1v17_r_shoulder_roll_idler.stl,-6315352,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
-@[s1v17_r_upper_arm.stl,-1644566,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
+@[s1v23_r_elbow_servo.stl,-13947599,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
+@[s1v23_r_shoulder_roll_idler.stl,-6315352,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
+@[s1v23_r_upper_arm.stl,-1644566,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
 // -- R_elbow : ID 5, XC330-T181, 축 +Y, -125~20도 --
 [4.3,-42.8,-90,0],[-1,0,0]
 [0,0,90,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[5,0,0]   // R_elbow
 [0,0,0,90],[-1,0,0]
-@[s1v17_r_elbow_idler.stl,-6315352,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
-@[s1v17_r_forearm.stl,-1644566,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
-@[s1v17_r_hand.stl,-14276822,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
+@[s1v23_r_elbow_idler.stl,-6315352,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
+@[s1v23_r_forearm.stl,-1644566,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
+@[s1v23_r_hand.stl,-14276822,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
 [2.6575,-82.5,138.8141,0],[-1,0,0]   // 끝점 (IK 0 목표)
 [0,0,-138.8141,0],[-1,0,0,2,0]
 
@@ -164,8 +166,8 @@ $extramass, s1v17_torso_frame_radxa.stl, 43.456   // base_link PLA 111.1 g
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[2,0,0]   // L_shoulder_pitch
 [0,0,0,90],[-1,0,0]
-@[s1v17_l_shoulder_bracket.stl,-1644566,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]
-@[s1v17_l_shoulder_roll_servo.stl,-13947599,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]
+@[s1v23_l_shoulder_bracket.stl,-1644566,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]
+@[s1v23_l_shoulder_roll_servo.stl,-13947599,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]
 // -- L_shoulder_roll : ID 4, XC330-T181, 축 +X, 0~100도 --
 [12,-12,90,0],[-1,0,0]
 [0,0,-90,0],[-1,0,0]
@@ -173,18 +175,18 @@ $extramass, s1v17_torso_frame_radxa.stl, 43.456   // base_link PLA 111.1 g
 [0,0,0,0],[4,0,0]   // L_shoulder_roll
 [0,0,0,-90],[-1,0,0]
 [0,0,-90,0],[-1,0,0]
-@[s1v17_l_elbow_servo.stl,-13947599,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
-@[s1v17_l_shoulder_roll_idler.stl,-6315352,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
-@[s1v17_l_upper_arm.stl,-1644566,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
+@[s1v23_l_elbow_servo.stl,-13947599,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
+@[s1v23_l_shoulder_roll_idler.stl,-6315352,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
+@[s1v23_l_upper_arm.stl,-1644566,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
 // -- L_elbow : ID 6, XC330-T181, 축 +Y, -125~20도 --
 [4.3,-42.8,90,0],[-1,0,0]
 [0,0,-90,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[6,0,0]   // L_elbow
 [0,0,0,90],[-1,0,0]
-@[s1v17_l_elbow_idler.stl,-6315352,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
-@[s1v17_l_forearm.stl,-1644566,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
-@[s1v17_l_hand.stl,-14276822,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
+@[s1v23_l_elbow_idler.stl,-6315352,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
+@[s1v23_l_forearm.stl,-1644566,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
+@[s1v23_l_hand.stl,-14276822,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
 [2.6575,-82.5,-138.8141,0],[-1,0,0]   // 끝점 (IK 1 목표)
 [0,0,138.8141,0],[-1,0,0,2,1]
 
@@ -194,44 +196,44 @@ $extramass, s1v17_torso_frame_radxa.stl, 43.456   // base_link PLA 111.1 g
 [20,153.9,-90,0],[-1,0,0]
 [0,0,90,0],[-1,0,0]
 [0,0,0,0],[7,0,0]   // R_hip_yaw
-@[s1v17_r_hip_roll_bearing.stl,-6315352,1.0],[1,7],[0,20,-153.9],[0,0,0]
-@[s1v17_r_hip_roll_servo.stl,-13947599,1.0],[1,7],[0,20,-153.9],[0,0,0]
-@[s1v17_r_hip_yaw_link.stl,-1644566,1.0],[1,7],[0,20,-153.9],[0,0,0]
+@[s1v23_r_hip_roll_bearing.stl,-6315352,1.0],[1,7],[0,20,-153.9],[0,0,0]
+@[s1v23_r_hip_roll_servo.stl,-13947599,1.0],[1,7],[0,20,-153.9],[0,0,0]
+@[s1v23_r_hip_yaw_link.stl,-1644566,1.0],[1,7],[0,20,-153.9],[0,0,0]
 // -- R_hip_roll : ID 9, XC330-T288, 축 +X, -25~14도 --
 [0,-14.4,0,0],[-1,0,0]
 [0,0,90,90],[-1,0,0]
 [0,0,0,0],[9,0,0]   // R_hip_roll
 [0,0,0,-90],[-1,0,0]
 [0,0,-90,0],[-1,0,0]
-@[s1v17_r_hip_l_reinf.stl,-1644566,1.0],[1,9],[0,20,-139.5],[0,0,0]
+@[s1v23_r_hip_l_reinf.stl,-1644566,1.0],[1,9],[0,20,-139.5],[0,0,0]
 // -- R_hip_pitch : ID 11, XC330-T288, 축 +Y, -100~45도 --
 [39,0,-90,0],[-1,0,0]
 [0,0,90,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[11,0,0]   // R_hip_pitch
 [0,0,0,90],[-1,0,0]
-@[s1v17_r_hip_pitch_bearing.stl,-6315352,1.0],[1,11],[0,59,-139.5],[0,0,0]
-@[s1v17_r_hip_pitch_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]
-@[s1v17_r_knee_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]
-@[s1v17_r_thigh.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v23_r_hip_pitch_bearing.stl,-6315352,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v23_r_hip_pitch_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v23_r_knee_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v23_r_thigh.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]
 // -- R_knee : ID 13, XC330-T288, 축 +Y, 0~162도 --
 [19.9249,-69,107.5256,0],[-1,0,0]
 [0,0,-107.5256,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[13,0,0]   // R_knee
 [0,0,0,90],[-1,0,0]
-@[s1v17_r_ankle_servo.stl,-13947599,1.0],[1,13],[6,40,-70.5],[0,0,0]
-@[s1v17_r_knee_idler.stl,-6315352,1.0],[1,13],[6,40,-70.5],[0,0,0]
-@[s1v17_r_shin.stl,-1644566,1.0],[1,13],[6,40,-70.5],[0,0,0]
+@[s1v23_r_ankle_servo.stl,-13947599,1.0],[1,13],[6,40,-70.5],[0,0,0]
+@[s1v23_r_knee_idler.stl,-6315352,1.0],[1,13],[6,40,-70.5],[0,0,0]
+@[s1v23_r_shin.stl,-1644566,1.0],[1,13],[6,40,-70.5],[0,0,0]
 // -- R_ankle_pitch : ID 15, XC330-T288, 축 +Y, -45~45도 --
 [6,-48,0,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[15,0,0]   // R_ankle_pitch
 [0,0,0,90],[-1,0,0]
-@[s1v17_r_ankle_idler.stl,-6315352,1.0],[1,15],[0,40,-22.5],[0,0,0]
-@[s1v17_r_foot.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
-@[s1v17_r_sole_heel.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
-@[s1v17_r_sole_toe.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
+@[s1v23_r_ankle_idler.stl,-6315352,1.0],[1,15],[0,40,-22.5],[0,0,0]
+@[s1v23_r_foot.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
+@[s1v23_r_sole_heel.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
+@[s1v23_r_sole_toe.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
 [11,-22.5,0,0],[-1,0,0,2,2]   // 끝점 (IK 2 목표)
 
 // ===== 체인 3: 왼다리 (IK 3) =====
@@ -240,42 +242,42 @@ $extramass, s1v17_torso_frame_radxa.stl, 43.456   // base_link PLA 111.1 g
 [20,153.9,90,0],[-1,0,0]
 [0,0,-90,0],[-1,0,0]
 [0,0,0,0],[8,0,0]   // L_hip_yaw
-@[s1v17_l_hip_roll_bearing.stl,-6315352,1.0],[1,8],[0,-20,-153.9],[0,0,0]
-@[s1v17_l_hip_roll_servo.stl,-13947599,1.0],[1,8],[0,-20,-153.9],[0,0,0]
-@[s1v17_l_hip_yaw_link.stl,-1644566,1.0],[1,8],[0,-20,-153.9],[0,0,0]
+@[s1v23_l_hip_roll_bearing.stl,-6315352,1.0],[1,8],[0,-20,-153.9],[0,0,0]
+@[s1v23_l_hip_roll_servo.stl,-13947599,1.0],[1,8],[0,-20,-153.9],[0,0,0]
+@[s1v23_l_hip_yaw_link.stl,-1644566,1.0],[1,8],[0,-20,-153.9],[0,0,0]
 // -- L_hip_roll : ID 10, XC330-T288, 축 +X, -14~25도 --
 [0,-14.4,0,0],[-1,0,0]
 [0,0,90,90],[-1,0,0]
 [0,0,0,0],[10,0,0]   // L_hip_roll
 [0,0,0,-90],[-1,0,0]
 [0,0,-90,0],[-1,0,0]
-@[s1v17_l_hip_l_reinf.stl,-1644566,1.0],[1,10],[0,-20,-139.5],[0,0,0]
+@[s1v23_l_hip_l_reinf.stl,-1644566,1.0],[1,10],[0,-20,-139.5],[0,0,0]
 // -- L_hip_pitch : ID 12, XC330-T288, 축 +Y, -100~45도 --
 [39,0,90,0],[-1,0,0]
 [0,0,-90,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[12,0,0]   // L_hip_pitch
 [0,0,0,90],[-1,0,0]
-@[s1v17_l_hip_pitch_bearing.stl,-6315352,1.0],[1,12],[0,-59,-139.5],[0,0,0]
-@[s1v17_l_hip_pitch_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]
-@[s1v17_l_knee_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]
-@[s1v17_l_thigh.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v23_l_hip_pitch_bearing.stl,-6315352,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v23_l_hip_pitch_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v23_l_knee_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v23_l_thigh.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]
 // -- L_knee : ID 14, XC330-T288, 축 +Y, 0~162도 --
 [19.9249,-69,-107.5256,0],[-1,0,0]
 [0,0,107.5256,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[14,0,0]   // L_knee
 [0,0,0,90],[-1,0,0]
-@[s1v17_l_ankle_servo.stl,-13947599,1.0],[1,14],[6,-40,-70.5],[0,0,0]
-@[s1v17_l_knee_idler.stl,-6315352,1.0],[1,14],[6,-40,-70.5],[0,0,0]
-@[s1v17_l_shin.stl,-1644566,1.0],[1,14],[6,-40,-70.5],[0,0,0]
+@[s1v23_l_ankle_servo.stl,-13947599,1.0],[1,14],[6,-40,-70.5],[0,0,0]
+@[s1v23_l_knee_idler.stl,-6315352,1.0],[1,14],[6,-40,-70.5],[0,0,0]
+@[s1v23_l_shin.stl,-1644566,1.0],[1,14],[6,-40,-70.5],[0,0,0]
 // -- L_ankle_pitch : ID 16, XC330-T288, 축 +Y, -45~45도 --
 [6,-48,0,0],[-1,0,0]
 [0,0,0,-90],[-1,0,0]
 [0,0,0,0],[16,0,0]   // L_ankle_pitch
 [0,0,0,90],[-1,0,0]
-@[s1v17_l_ankle_idler.stl,-6315352,1.0],[1,16],[0,-40,-22.5],[0,0,0]
-@[s1v17_l_foot.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
-@[s1v17_l_sole_heel.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
-@[s1v17_l_sole_toe.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+@[s1v23_l_ankle_idler.stl,-6315352,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+@[s1v23_l_foot.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+@[s1v23_l_sole_heel.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+@[s1v23_l_sole_toe.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
 [11,-22.5,0,0],[-1,0,0,2,3]   // 끝점 (IK 3 목표)
