@@ -1,0 +1,14 @@
+{
+  "name": "makeurdf",
+  "description": "MakeURDF (OpenJigWare) 용 Claude Code 스킬",
+  "owner": {
+    "name": "OpenJigWare"
+  },
+  "plugins": [
+    {
+      "name": "makeurdf",
+      "source": "./.claude",
+      "description": "MakeUrdf EDH(확장 DH) 텍스트로 로봇 모델을 만들고, 실제 OpenJigWare 코드로 내보내 검사하는 스킬"
+    }
+  ]
+}

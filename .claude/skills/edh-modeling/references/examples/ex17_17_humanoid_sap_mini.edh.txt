@@ -1,0 +1,305 @@
+// === 17: Humanoid (sap_mini) - 16축 소형 휴머노이드 (다리 5x2 + 팔 3x2, 키 약 340 mm, 저울 950 g, 서보 XC330-M288 x16) ===
+// 출처: sap_mini 프로젝트(v10)가 MakeUrdf 에 실제로 넣어 쓰는 EDH (robots\sap_mini\makeurdf_7v4\edh_used.txt, 2026-12-07).
+//   받은 설계 EDH 에서 바꾼 줄 = 서보 기종 16줄(XC330-T181/T288 -> XC330-M288) + 질량 보정 29줄(PLA 출력물만 0.66148 배, 줄 끝 '| fit').
+//   이 예제에서만 더 바꾼 줄 = 오른쪽 고관절 yaw·roll(T7·T9)의 Dir 0 -> 1 과 그 $jointrange 2줄: 좌우 관절에 같은 각도 = 좌우 대칭 동작
+//   (+ = 바깥으로 돌림·벌림. 어깨 roll T3·T4 와 같은 규약. sap_mini 프로젝트의 모델·정책은 뒤집지 않은 원래 축을 그대로 쓴다).
+// 질량: extramass 줄로 저울 950 g 에 맞춘 예. 메시 링크 합 0.950 kg. 메시 없는 링크 4개는 몸통과 고정 관절로 한 몸이라
+//   아래 구동 물리 표 줄이 있으면 1 mg 씩만 받는다 (없으면 1 g 씩 = 0.954 kg).
+//   스켈레톤(구·원통)은 메시가 있는 로봇에선 보이기만 하는 표시다 - View = All 로 내보내도 질량·충돌에 넣지 않는다
+//   (예전 판·파이썬/웹 판 내보내기는 넣어서 약 2.34 kg 가 됐다).
+// 관절 이름 T1~T16 = 아래 모터 축 번호 (오른쪽 홀수, 왼쪽 짝수). 실물 DYNAMIXEL ID: 오른팔 T1,T3,T5 = 1,2,3 / 왼팔 T2,T4,T6 = 11,12,13
+//   오른다리 T7,T9,T11,T13,T15 = 21,22,23,24,25 / 왼다리 T8,T10,T12,T14,T16 = 31,32,33,34,35
+//
+// S1 사피엔스 미니 radxa v10 (Fusion v10) - MakeUrdf EDH. make_edh.py 로 생성
+// 좌표: X 앞, Y 왼쪽, Z 위, mm. 원점 = 두 발 사이 바닥(Z=0). 0자세 = 선 자세, 팔꿈치는 아래로 편 상태
+// STL: s1v10_*.stl 84개 = examples\shared\ase (WinForms 판은 <exe>\stl\). 모든 STL 은 조립 좌표(월드) 그대로다
+// 각 링크의 @ 줄 x,y,z = 그 링크 관절 위치의 음수. 회전은 모두 0
+// 모터 축 번호 n = 관절 이름 Tn (실물 DYNAMIXEL ID 는 맨 위 표). 관절 + 방향 = S1 기구 계약(축 기준 오른손 법칙), T7·T9 만 Dir=1 로 반대
+// ---- 관절별 서보 기종 (+ 서보 몸체 STL 질량 23 g 고정) ----
+$servo, T1, XC330-M288, s1v10_r_shoulder_pitch_servo.stl   // R_shoulder_pitch
+$servo, T2, XC330-M288, s1v10_l_shoulder_pitch_servo.stl   // L_shoulder_pitch
+$servo, T3, XC330-M288, s1v10_r_shoulder_roll_servo.stl   // R_shoulder_roll
+$servo, T4, XC330-M288, s1v10_l_shoulder_roll_servo.stl   // L_shoulder_roll
+$servo, T5, XC330-M288, s1v10_r_elbow_servo.stl   // R_elbow
+$servo, T6, XC330-M288, s1v10_l_elbow_servo.stl   // L_elbow
+$servo, T7, XC330-M288, s1v10_r_hip_yaw_servo.stl   // R_hip_yaw
+$servo, T8, XC330-M288, s1v10_l_hip_yaw_servo.stl   // L_hip_yaw
+$servo, T9, XC330-M288, s1v10_r_hip_roll_servo.stl   // R_hip_roll
+$servo, T10, XC330-M288, s1v10_l_hip_roll_servo.stl   // L_hip_roll
+$servo, T11, XC330-M288, s1v10_r_hip_pitch_servo.stl   // R_hip_pitch
+$servo, T12, XC330-M288, s1v10_l_hip_pitch_servo.stl   // L_hip_pitch
+$servo, T13, XC330-M288, s1v10_r_knee_servo.stl   // R_knee
+$servo, T14, XC330-M288, s1v10_l_knee_servo.stl   // L_knee
+$servo, T15, XC330-M288, s1v10_r_ankle_servo.stl   // R_ankle_pitch
+$servo, T16, XC330-M288, s1v10_l_ankle_servo.stl   // L_ankle_pitch
+// ---- 관절 가동범위 (URDF 기준, 도) - S1 계약값. 무릎 = v5 깊은 무릎, 팔꿈치 = 아래로 편 자세가 0 ----
+$jointrange, T1, -180, 90   // R_shoulder_pitch
+$jointrange, T2, -180, 90   // L_shoulder_pitch
+$jointrange, T3, 0, 100   // R_shoulder_roll
+$jointrange, T4, 0, 100   // L_shoulder_roll
+$jointrange, T5, -125, 20   // R_elbow
+$jointrange, T6, -125, 20   // L_elbow
+$jointrange, T7, -20, 35   // R_hip_yaw (Dir=1 로 뒤집은 뒤의 각도. 원래 축으로는 -35~20)
+$jointrange, T8, -20, 35   // L_hip_yaw
+$jointrange, T9, -14, 25   // R_hip_roll (Dir=1 로 뒤집은 뒤의 각도. 원래 축으로는 -25~14)
+$jointrange, T10, -14, 25   // L_hip_roll
+$jointrange, T11, -100, 45   // R_hip_pitch
+$jointrange, T12, -100, 45   // L_hip_pitch
+$jointrange, T13, 0, 162   // R_knee
+$jointrange, T14, 0, 162   // L_knee
+$jointrange, T15, -45, 45   // R_ankle_pitch
+$jointrange, T16, -45, 45   // L_ankle_pitch
+// ---- 구동 물리 표 (MJCF·USD 같은 물리) - sap_mini 실측: XC330-M288, P 이득 800, 버스 7.4 V ----
+//   이 줄들이 있으면 MJCF 의 관절 물리·구동기와 USD 의 드라이브가 같은 값에서 나온다 (없으면 종전 출력).
+//   단위: kp N·m/rad, kv·damping N·m·s/rad, armature kg·m², friction(MuJoCo frictionloss) N·m.
+//   힘 한계(effort) = 정지토크 0.93 N·m @5 V 를 busvoltage 로 환산 = 1.3764 N·m (effort= 로 직접 적어도 된다).
+//   대상: all / 서보 기종 / T관절 - 우선순위 = 관절 > 기종 > all > 기본값. [물리값…] 단추의 표에서도 고칠 수 있다.
+$physics, selfcollide=on, friction=1.0, timestep=0.005, busvoltage=7.4
+$gain, XC330-M288, kp=10.3, kv=0, damping=0.42, armature=0.0055, friction=0.055
+// ---- 질량 보정: 부품 질량 = 1.05 g/cm3 x STL 부피 + extramass (PLA 1.24, TPU 1.21 꽉 찬 출력, 전장품 카탈로그·추정) ----
+$extramass, s1v10_l_foot.stl, -1.4803   // L_foot PLA 22.8 g | fit -7.0293 g
+$extramass, s1v10_l_sole_heel.stl, 0.561   // L_foot TPU 4.2 g
+$extramass, s1v10_l_sole_toe.stl, 0.856   // L_foot TPU 6.5 g
+$extramass, s1v10_l_forearm.stl, -1.1912   // L_forearm PLA 14.8 g | fit -4.6742 g
+$extramass, s1v10_l_hand.stl, -1.2976   // L_forearm PLA 7.0 g | fit -2.3716 g
+$extramass, s1v10_l_hip_l.stl, 2.1718   // L_hip_roll_link PLA 7.5 g | fit -1.5132 g
+$extramass, s1v10_l_hip_roll_bearing.stl, 3.248   // L_hip_yaw_link HW 4.0 g
+$extramass, s1v10_l_hip_yaw_link.stl, 1.8670   // L_hip_yaw_link PLA 9.1 g | fit -2.0700 g
+$extramass, s1v10_l_shin.stl, 1.1713   // L_shin PLA 14.9 g | fit -4.0117 g
+$extramass, s1v10_l_shoulder_bracket.stl, 0.6677   // L_shoulder_pitch_link PLA 9.2 g | fit -2.4343 g
+$extramass, s1v10_l_hip_pitch_bearing.stl, 3.248   // L_thigh HW 4.0 g
+$extramass, s1v10_l_thigh.stl, -1.3362   // L_thigh PLA 32.4 g | fit -9.7492 g
+$extramass, s1v10_l_thigh_cover.stl, -0.5977   // L_thigh PLA 3.2 g | fit -1.0917 g
+$extramass, s1v10_l_upper_arm.stl, 0.6164   // L_upper_arm PLA 11.4 g | fit -3.1976 g
+$extramass, s1v10_r_foot.stl, -1.4803   // R_foot PLA 22.8 g | fit -7.0293 g
+$extramass, s1v10_r_sole_heel.stl, 0.561   // R_foot TPU 4.2 g
+$extramass, s1v10_r_sole_toe.stl, 0.856   // R_foot TPU 6.5 g
+$extramass, s1v10_r_forearm.stl, -1.1912   // R_forearm PLA 14.8 g | fit -4.6742 g
+$extramass, s1v10_r_hand.stl, -1.2976   // R_forearm PLA 7.0 g | fit -2.3716 g
+$extramass, s1v10_r_hip_l.stl, 2.1718   // R_hip_roll_link PLA 7.5 g | fit -1.5132 g
+$extramass, s1v10_r_hip_roll_bearing.stl, 3.248   // R_hip_yaw_link HW 4.0 g
+$extramass, s1v10_r_hip_yaw_link.stl, 1.8670   // R_hip_yaw_link PLA 9.1 g | fit -2.0700 g
+$extramass, s1v10_r_shin.stl, 1.1713   // R_shin PLA 14.9 g | fit -4.0117 g
+$extramass, s1v10_r_shoulder_bracket.stl, 0.6677   // R_shoulder_pitch_link PLA 9.2 g | fit -2.4343 g
+$extramass, s1v10_r_hip_pitch_bearing.stl, 3.248   // R_thigh HW 4.0 g
+$extramass, s1v10_r_thigh.stl, -1.3362   // R_thigh PLA 32.4 g | fit -9.7492 g
+$extramass, s1v10_r_thigh_cover.stl, -0.5977   // R_thigh PLA 3.2 g | fit -1.0917 g
+$extramass, s1v10_r_upper_arm.stl, 0.6164   // R_upper_arm PLA 11.4 g | fit -3.1976 g
+$extramass, s1v10_battery_lb020.stl, 41.049   // base_link HW 102.0 g
+$extramass, s1v10_buck_display_photo.stl, -0.704   // base_link HW_est 12.0 g
+$extramass, s1v10_buck_terminal_photo.stl, 1.052   // base_link HW_est 4.0 g
+$extramass, s1v10_hub_3p_jst_a.stl, 0.574   // base_link HW_est 4.0 g
+$extramass, s1v10_hub_3p_jst_b.stl, 0.574   // base_link HW_est 4.0 g
+$extramass, s1v10_imu_photo.stl, 1.411   // base_link HW_est 2.0 g
+$extramass, s1v10_l_hip_yaw_bearing.stl, 3.248   // base_link HW 4.0 g
+$extramass, s1v10_l_shoulder_bearing.stl, 3.248   // base_link HW 4.0 g
+$extramass, s1v10_power_distribution_photo.stl, -1.84   // base_link HW_est 8.0 g
+$extramass, s1v10_radxa_zero_class.stl, 5.354   // base_link HW_est 12.0 g
+$extramass, s1v10_r_hip_yaw_bearing.stl, 3.248   // base_link HW 4.0 g
+$extramass, s1v10_r_shoulder_bearing.stl, 3.248   // base_link HW 4.0 g
+$extramass, s1v10_u2d2.stl, -4.517   // base_link HW 9.0 g
+$extramass, s1v10_battery_hatch.stl, -1.4417   // base_link PLA 7.8 g | fit -2.6337 g
+$extramass, s1v10_head.stl, -1.6251   // base_link PLA 8.8 g | fit -2.9681 g
+$extramass, s1v10_head_cap.stl, -0.4232   // base_link PLA 2.3 g | fit -0.7732 g
+$extramass, s1v10_neck.stl, 0.237   // base_link PLA 1.5 g
+$extramass, s1v10_pelvis_base.stl, -4.5774   // base_link PLA 24.7 g | fit -8.3634 g
+$extramass, s1v10_pelvis_lid.stl, -2.8627   // base_link PLA 15.4 g | fit -5.2297 g
+$extramass, s1v10_rear_power_cover.stl, -6.7008   // base_link PLA 36.2 g | fit -12.2428 g
+$extramass, s1v10_slim_front_cover.stl, -4.6710   // base_link PLA 25.2 g | fit -8.5330 g
+$extramass, s1v10_torso_back.stl, -2.3260   // base_link PLA 12.6 g | fit -4.2490 g
+$extramass, s1v10_torso_frame_radxa.stl, 15.0516   // base_link PLA 111.1 g | fit -28.4414 g
+
+// ===== 체인 0: 오른팔 (IK 0) =====
+[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인
+// -- base_link (몸통, 골반, 머리, 전장품) --
+@[s1v10_battery_lb020.stl,-13935445,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_buck_display_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_buck_terminal_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_hub_3p_jst_a.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_hub_3p_jst_b.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_imu_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_l_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_l_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_l_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_l_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_power_distribution_photo.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_radxa_zero_class.stl,-13730481,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_r_hip_yaw_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_r_hip_yaw_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_r_shoulder_bearing.stl,-6315352,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_r_shoulder_pitch_servo.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_u2d2.stl,-13947599,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_battery_hatch.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_compact_buck_edge_clip.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_distribution_clip_left.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_distribution_clip_right.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_head.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_head_cap.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_head_visor.stl,-14276822,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_imu_slot_adapter.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_led_window.stl,-13379106,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_neck.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_pelvis_base.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_pelvis_lid.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_power_button.stl,-3663586,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_rear_power_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_slim_front_cover.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_torso_back.stl,-1644566,1.0],[0,-1],[0,0,0],[0,0,0]
+@[s1v10_torso_frame_radxa.stl,-2762789,1.0],[0,-1],[0,0,0],[0,0,0]
+// -- R_shoulder_pitch : T1 (실물 ID 1), XC330-M288, 축 +Y, -180~90도 --
+[43.1,283.4,-90,0],[-1,0,0]
+[0,0,90,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[1,0,0]   // R_shoulder_pitch
+[0,0,0,90],[-1,0,0]
+@[s1v10_r_shoulder_bracket.stl,-1644566,1.0],[1,1],[0,43.1,-283.4],[0,0,0]
+@[s1v10_r_shoulder_roll_servo.stl,-13947599,1.0],[1,1],[0,43.1,-283.4],[0,0,0]
+// -- R_shoulder_roll : T3 (실물 ID 2), XC330-M288, 축 -X, 0~100도 --
+[12,-12,-90,0],[-1,0,0]
+[0,0,90,0],[-1,0,0]
+[0,0,-90,90],[-1,0,0]
+[0,0,0,0],[3,0,0]   // R_shoulder_roll
+[0,0,0,-90],[-1,0,0]
+[0,0,90,0],[-1,0,0]
+@[s1v10_r_elbow_servo.stl,-13947599,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
+@[s1v10_r_shoulder_roll_idler.stl,-6315352,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
+@[s1v10_r_upper_arm.stl,-1644566,1.0],[1,3],[0,55.1,-271.4],[0,0,0]
+// -- R_elbow : T5 (실물 ID 3), XC330-M288, 축 +Y, -125~20도 --
+[4.3,-42.8,-90,0],[-1,0,0]
+[0,0,90,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[5,0,0]   // R_elbow
+[0,0,0,90],[-1,0,0]
+@[s1v10_r_elbow_idler.stl,-6315352,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
+@[s1v10_r_forearm.stl,-1644566,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
+@[s1v10_r_hand.stl,-14276822,1.0],[1,5],[0,59.4,-228.6],[0,0,0]
+[2.6575,-82.5,138.8141,0],[-1,0,0]   // 끝점 (IK 0 목표)
+[0,0,-138.8141,0],[-1,0,0,2,0]
+
+// ===== 체인 1: 왼팔 (IK 1) =====
+[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인
+// -- L_shoulder_pitch : T2 (실물 ID 11), XC330-M288, 축 +Y, -180~90도 --
+[43.1,283.4,90,0],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[2,0,0]   // L_shoulder_pitch
+[0,0,0,90],[-1,0,0]
+@[s1v10_l_shoulder_bracket.stl,-1644566,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]
+@[s1v10_l_shoulder_roll_servo.stl,-13947599,1.0],[1,2],[0,-43.1,-283.4],[0,0,0]
+// -- L_shoulder_roll : T4 (실물 ID 12), XC330-M288, 축 +X, 0~100도 --
+[12,-12,90,0],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+[0,0,90,90],[-1,0,0]
+[0,0,0,0],[4,0,0]   // L_shoulder_roll
+[0,0,0,-90],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+@[s1v10_l_elbow_servo.stl,-13947599,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
+@[s1v10_l_shoulder_roll_idler.stl,-6315352,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
+@[s1v10_l_upper_arm.stl,-1644566,1.0],[1,4],[0,-55.1,-271.4],[0,0,0]
+// -- L_elbow : T6 (실물 ID 13), XC330-M288, 축 +Y, -125~20도 --
+[4.3,-42.8,90,0],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[6,0,0]   // L_elbow
+[0,0,0,90],[-1,0,0]
+@[s1v10_l_elbow_idler.stl,-6315352,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
+@[s1v10_l_forearm.stl,-1644566,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
+@[s1v10_l_hand.stl,-14276822,1.0],[1,6],[0,-59.4,-228.6],[0,0,0]
+[2.6575,-82.5,-138.8141,0],[-1,0,0]   // 끝점 (IK 1 목표)
+[0,0,138.8141,0],[-1,0,0,2,1]
+
+// ===== 체인 2: 오른다리 (IK 2) =====
+[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인
+// -- R_hip_yaw : T7 (실물 ID 21), XC330-M288, 축 -Z (Dir=1: 왼쪽 T8 과 거울), -20~35도 --
+[20,153.9,-90,0],[-1,0,0]
+[0,0,90,0],[-1,0,0]
+[0,0,0,0],[7,1,0]   // R_hip_yaw (Dir=1)
+@[s1v10_r_hip_roll_bearing.stl,-6315352,1.0],[1,7],[0,20,-153.9],[0,0,0]
+@[s1v10_r_hip_roll_servo.stl,-13947599,1.0],[1,7],[0,20,-153.9],[0,0,0]
+@[s1v10_r_hip_yaw_link.stl,-1644566,1.0],[1,7],[0,20,-153.9],[0,0,0]
+// -- R_hip_roll : T9 (실물 ID 22), XC330-M288, 축 -X (Dir=1: 왼쪽 T10 과 거울), -14~25도 --
+[0,-14.4,0,0],[-1,0,0]
+[0,0,90,90],[-1,0,0]
+[0,0,0,0],[9,1,0]   // R_hip_roll (Dir=1)
+[0,0,0,-90],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+@[s1v10_r_hip_l.stl,-1644566,1.0],[1,9],[0,20,-139.5],[0,0,0]
+// -- R_hip_pitch : T11 (실물 ID 23), XC330-M288, 축 +Y, -100~45도 --
+[39,0,-90,0],[-1,0,0]
+[0,0,90,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[11,0,0]   // R_hip_pitch
+[0,0,0,90],[-1,0,0]
+@[s1v10_r_hip_pitch_bearing.stl,-6315352,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v10_r_hip_pitch_cap.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v10_r_hip_pitch_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v10_r_knee_servo.stl,-13947599,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v10_r_thigh.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]
+@[s1v10_r_thigh_cover.stl,-1644566,1.0],[1,11],[0,59,-139.5],[0,0,0]
+// -- R_knee : T13 (실물 ID 24), XC330-M288, 축 +Y, 0~162도 --
+[19.9249,-69,107.5256,0],[-1,0,0]
+[0,0,-107.5256,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[13,0,0]   // R_knee
+[0,0,0,90],[-1,0,0]
+@[s1v10_r_ankle_servo.stl,-13947599,1.0],[1,13],[6,40,-70.5],[0,0,0]
+@[s1v10_r_knee_idler.stl,-6315352,1.0],[1,13],[6,40,-70.5],[0,0,0]
+@[s1v10_r_shin.stl,-1644566,1.0],[1,13],[6,40,-70.5],[0,0,0]
+// -- R_ankle_pitch : T15 (실물 ID 25), XC330-M288, 축 +Y, -45~45도 --
+[6,-48,0,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[15,0,0]   // R_ankle_pitch
+[0,0,0,90],[-1,0,0]
+@[s1v10_r_ankle_idler.stl,-6315352,1.0],[1,15],[0,40,-22.5],[0,0,0]
+@[s1v10_r_foot.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
+@[s1v10_r_sole_heel.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
+@[s1v10_r_sole_toe.stl,-14276822,1.0],[1,15],[0,40,-22.5],[0,0,0]
+[11,-22.5,0,0],[-1,0,0,2,2]   // 끝점 (IK 2 목표)
+
+// ===== 체인 3: 왼다리 (IK 3) =====
+[0,0,0,0],[-1,0,1]   // Init=1, 원점에서 새 체인
+// -- L_hip_yaw : T8 (실물 ID 31), XC330-M288, 축 +Z, -20~35도 --
+[20,153.9,90,0],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+[0,0,0,0],[8,0,0]   // L_hip_yaw
+@[s1v10_l_hip_roll_bearing.stl,-6315352,1.0],[1,8],[0,-20,-153.9],[0,0,0]
+@[s1v10_l_hip_roll_servo.stl,-13947599,1.0],[1,8],[0,-20,-153.9],[0,0,0]
+@[s1v10_l_hip_yaw_link.stl,-1644566,1.0],[1,8],[0,-20,-153.9],[0,0,0]
+// -- L_hip_roll : T10 (실물 ID 32), XC330-M288, 축 +X, -14~25도 --
+[0,-14.4,0,0],[-1,0,0]
+[0,0,90,90],[-1,0,0]
+[0,0,0,0],[10,0,0]   // L_hip_roll
+[0,0,0,-90],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+@[s1v10_l_hip_l.stl,-1644566,1.0],[1,10],[0,-20,-139.5],[0,0,0]
+// -- L_hip_pitch : T12 (실물 ID 33), XC330-M288, 축 +Y, -100~45도 --
+[39,0,90,0],[-1,0,0]
+[0,0,-90,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[12,0,0]   // L_hip_pitch
+[0,0,0,90],[-1,0,0]
+@[s1v10_l_hip_pitch_bearing.stl,-6315352,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v10_l_hip_pitch_cap.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v10_l_hip_pitch_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v10_l_knee_servo.stl,-13947599,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v10_l_thigh.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+@[s1v10_l_thigh_cover.stl,-1644566,1.0],[1,12],[0,-59,-139.5],[0,0,0]
+// -- L_knee : T14 (실물 ID 34), XC330-M288, 축 +Y, 0~162도 --
+[19.9249,-69,-107.5256,0],[-1,0,0]
+[0,0,107.5256,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[14,0,0]   // L_knee
+[0,0,0,90],[-1,0,0]
+@[s1v10_l_ankle_servo.stl,-13947599,1.0],[1,14],[6,-40,-70.5],[0,0,0]
+@[s1v10_l_knee_idler.stl,-6315352,1.0],[1,14],[6,-40,-70.5],[0,0,0]
+@[s1v10_l_shin.stl,-1644566,1.0],[1,14],[6,-40,-70.5],[0,0,0]
+// -- L_ankle_pitch : T16 (실물 ID 35), XC330-M288, 축 +Y, -45~45도 --
+[6,-48,0,0],[-1,0,0]
+[0,0,0,-90],[-1,0,0]
+[0,0,0,0],[16,0,0]   // L_ankle_pitch
+[0,0,0,90],[-1,0,0]
+@[s1v10_l_ankle_idler.stl,-6315352,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+@[s1v10_l_foot.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+@[s1v10_l_sole_heel.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+@[s1v10_l_sole_toe.stl,-14276822,1.0],[1,16],[0,-40,-22.5],[0,0,0]
+[11,-22.5,0,0],[-1,0,0,2,3]   // 끝점 (IK 3 목표)

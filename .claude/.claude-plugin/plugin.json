@@ -1,0 +1,11 @@
+{
+  "name": "makeurdf",
+  "description": "MakeUrdf EDH(확장 DH) 텍스트로 로봇 모델을 만들고, 실제 OpenJigWare 코드로 내보내 검사하는 스킬",
+  "version": "1.0.0",
+  "author": {
+    "name": "OpenJigWare",
+    "url": "https://github.com/ojw5014"
+  },
+  "homepage": "https://github.com/ojw5014/MakeURDF",
+  "repository": "https://github.com/ojw5014/MakeURDF"
+}

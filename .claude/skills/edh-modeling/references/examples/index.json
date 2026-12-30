@@ -1,0 +1,406 @@
+[
+ {
+  "num": 1,
+  "file": "ex01_1_simple_robot.edh.txt",
+  "combo": "1: Simple Robot",
+  "first_comment": "",
+  "lines": 10,
+  "stl_lines": 0,
+  "chains": 1,
+  "motors": [
+   1,
+   2,
+   3
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 2,
+  "file": "ex02_2_humanoid_skeleton.edh.txt",
+  "combo": "2: Humanoid (Skeleton)",
+  "first_comment": "//==================",
+  "lines": 62,
+  "stl_lines": 0,
+  "chains": 4,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   254
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 3,
+  "file": "ex03_3_6_axis_stl.edh.txt",
+  "combo": "3: 6-Axis + STL",
+  "first_comment": "// base",
+  "lines": 65,
+  "stl_lines": 14,
+  "chains": 0,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 4,
+  "file": "ex04_4_omx_leader.edh.txt",
+  "combo": "4: OMX Leader",
+  "first_comment": "// * OMX Reader",
+  "lines": 39,
+  "stl_lines": 15,
+  "chains": 0,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 5,
+  "file": "ex05_5_omx_follower_joints_only.edh.txt",
+  "combo": "5: OMX Follower (Joints Only)",
+  "first_comment": "// *OMX Follower (Joints Only)",
+  "lines": 52,
+  "stl_lines": 15,
+  "chains": 0,
+  "motors": [
+   2,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "directives": [],
+  "has_bang": true,
+  "has_formula": false
+ },
+ {
+  "num": 6,
+  "file": "ex06_6_omx_follower_camera.edh.txt",
+  "combo": "6: OMX Follower (+Camera)",
+  "first_comment": "// *OMX Follower (+Camera)",
+  "lines": 55,
+  "stl_lines": 16,
+  "chains": 0,
+  "motors": [
+   2,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "directives": [
+   "$camera"
+  ],
+  "has_bang": true,
+  "has_formula": false
+ },
+ {
+  "num": 7,
+  "file": "ex07_7_humanoid_full.edh.txt",
+  "combo": "7: Humanoid (Full)",
+  "first_comment": "// *Humanoid(Full) - 초기포지션 0으로 가는 현상 발견",
+  "lines": 164,
+  "stl_lines": 45,
+  "chains": 4,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   254
+  ],
+  "directives": [
+   "$extramass",
+   "$footcontact",
+   "$jointrange",
+   "$servo"
+  ],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 8,
+  "file": "ex08_8_2_wheel_mobile.edh.txt",
+  "combo": "8: 2-Wheel Mobile",
+  "first_comment": "// === 2륜 디퍼렌셜 드라이브 (X=전방, Z=윗면) ===",
+  "lines": 29,
+  "stl_lines": 5,
+  "chains": 4,
+  "motors": [
+   1,
+   2
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 9,
+  "file": "ex09_9_4_wheel_mobile.edh.txt",
+  "combo": "9: 4-Wheel Mobile",
+  "first_comment": "// === 4륜 드라이브 (X=전방, Z=윗면) ===",
+  "lines": 43,
+  "stl_lines": 6,
+  "chains": 5,
+  "motors": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 10,
+  "file": "ex10_10_cartesian_desktop.edh.txt",
+  "combo": "10: Cartesian (Desktop)",
+  "first_comment": "// === 3-Axis Cartesian Robot ===",
+  "lines": 18,
+  "stl_lines": 8,
+  "chains": 1,
+  "motors": [
+   1,
+   2,
+   3
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 11,
+  "file": "ex11_11_lerobot_ojw_leader.edh.txt",
+  "combo": "11: [Lerobot_Ojw]Leader",
+  "first_comment": "//@[leader_2.stl,-1.6777216,1.0],[0,-1],[61.5,2.4,0],[-90,0,-90]",
+  "lines": 38,
+  "stl_lines": 13,
+  "chains": 1,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 12,
+  "file": "ex12_12_tank_6_axis_arm.edh.txt",
+  "combo": "12: Tank + 6-Axis Arm",
+  "first_comment": "// === Tank (Caterpillar tracks) + 6-axis arm ===",
+  "lines": 93,
+  "stl_lines": 38,
+  "chains": 5,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   11,
+   12
+  ],
+  "directives": [],
+  "has_bang": true,
+  "has_formula": false
+ },
+ {
+  "num": 13,
+  "file": "ex13_13_xyz_desktop_gantry.edh.txt",
+  "combo": "13: XYZ Desktop Gantry",
+  "first_comment": "// === XYZ 데스크탑 가공기 (XYZ Desktop Gantry Machine) ===",
+  "lines": 45,
+  "stl_lines": 15,
+  "chains": 3,
+  "motors": [
+   1,
+   2,
+   3
+  ],
+  "directives": [],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 14,
+  "file": "ex14_14_linear_leadscrew.edh.txt",
+  "combo": "14: Linear Leadscrew",
+  "first_comment": "// === 리드스크류 직선 액추에이터 (Linear Leadscrew Actuator) ===",
+  "lines": 13,
+  "stl_lines": 5,
+  "chains": 0,
+  "motors": [
+   1
+  ],
+  "directives": [
+   "$mech"
+  ],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 15,
+  "file": "ex15_15_delta_robot_parallel.edh.txt",
+  "combo": "15: Delta Robot (Parallel)",
+  "first_comment": "// *Delta Robot (Parallel) — getdelta 종동각 데모",
+  "lines": 37,
+  "stl_lines": 2,
+  "chains": 3,
+  "motors": [
+   1,
+   2,
+   3
+  ],
+  "directives": [
+   "$deltaik"
+  ],
+  "has_bang": false,
+  "has_formula": true
+ },
+ {
+  "num": 16,
+  "file": "ex16_16_delta_biped_walking.edh.txt",
+  "combo": "16: Delta Biped (Walking)",
+  "first_comment": "// *Delta Biped (Walking Legs) — 델타 2기 = 다리",
+  "lines": 77,
+  "stl_lines": 5,
+  "chains": 6,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "directives": [
+   "$deltaik"
+  ],
+  "has_bang": false,
+  "has_formula": true
+ },
+ {
+  "num": 17,
+  "file": "ex17_17_humanoid_sap_mini.edh.txt",
+  "combo": "17: Humanoid (sap_mini)",
+  "first_comment": "// === 17: Humanoid (sap_mini) - 16축 소형 휴머노이드 (다리 5x2 + 팔 3x2, 키 약 340 mm, 저울 950 g, 서보 XC330-M288 x16) ===",
+  "lines": 306,
+  "stl_lines": 84,
+  "chains": 4,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "directives": [
+   "$extramass",
+   "$gain",
+   "$jointrange",
+   "$physics",
+   "$servo"
+  ],
+  "has_bang": false,
+  "has_formula": false
+ },
+ {
+  "num": 18,
+  "file": "ex18_18_humanoid_max_e1.edh.txt",
+  "combo": "18: Humanoid (MAX-E1)",
+  "first_comment": "// === 18: Humanoid (MAX-E1) - ROBOTIS ENGINEER Kit1, 12축 (팔 2x2 + 다리 4x2), 서보 2XL430-W250 x6 (듀얼 12축) ===",
+  "lines": 521,
+  "stl_lines": 71,
+  "chains": 10,
+  "motors": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12
+  ],
+  "directives": [
+   "$gain",
+   "$physics",
+   "$servo"
+  ],
+  "has_bang": false,
+  "has_formula": false
+ }
+]
